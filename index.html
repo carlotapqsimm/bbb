@@ -4,53 +4,118 @@
 <title>Casa Vigiada</title>
 <meta name="claude:search" content="Jogo de reality show com casa isométrica no estilo dos simuladores de vida clássicos. O jogador cuida das necessidades, faz alianças e romances, disputa provas e tenta escapar do paredão.">
 <style>
-:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:border-box}
-body{margin:0;background:#14171c;color:#eee;font:13px system-ui,sans-serif}input{font:inherit;padding:6px;border-radius:6px}
-#app{width:100%;max-width:1600px;margin:auto}canvas{width:100%;display:block;background:#10204f;touch-action:manipulation}
-.p{background:#222830;border:1px solid #3b4450;border-radius:12px;margin:4px;padding:6px}
-button{font:inherit;color:#fff;background:#333d4a;border:1px solid #55657a;border-radius:8px;padding:7px 11px;margin:2px;cursor:pointer}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-.b{display:inline-block;width:90px;height:9px;background:#0c2350;vertical-align:middle}.b i{display:block;height:100%}
-#log{height:150px;overflow:auto;background:#0f1216}
-.o{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:5;padding:14px}
-.o>div{max-width:460px;width:100%;max-height:90%;overflow:auto;text-align:center}
-.z{position:relative;height:22px;background:#0c2350;margin:10px}.z b,.z i{position:absolute;top:0;height:100%}.z b{background:#4c4}.z i{width:4px;background:#fff}
-#pie button{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 3px 9px #000a}#tools button{padding:3px 8px;background:#222830cc}#ov{position:absolute;bottom:8px;left:10%;right:10%;text-align:center;background:#b00e;border-radius:8px;display:none;padding:8px;pointer-events:none}
+:root{color-scheme:dark;--bg:#0d1020;--panel:#171b30;--panel-2:#202541;--line:#ffffff18;--muted:#a6acc4;--pink:#f36caa;--cyan:#71e1e5;box-sizing:border-box}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0}
+body{overflow:hidden;background:radial-gradient(ellipse at 18% 0,#252044 0,transparent 42%),var(--bg);color:#f5f5fb;font:13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}
+button{color:#f7f5ff;background:#292e4b;border:1px solid #ffffff20;border-radius:10px;padding:7px 11px;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+button:hover{background:#383d60;border-color:#ffffff45}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#app{width:100%;height:100dvh;max-width:1920px;margin:auto;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,360px);grid-template-rows:54px 42px minmax(0,1fr) auto;grid-template-areas:"top top" "roles roles" "game side" "chat chat";gap:8px;overflow:hidden}
+.p{margin:0;padding:10px;background:linear-gradient(145deg,#1c2038f5,#14182bf5);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0003}
+#top{grid-area:top;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 14px}
+.top-brand{display:flex;align-items:center;gap:9px;white-space:nowrap;font-weight:800;letter-spacing:.08em}
+.top-brand .logo{color:var(--pink);font-size:21px}
+.top-brand em{color:var(--pink);font-style:normal}
+.top-phase{min-width:0;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-metrics{display:flex;align-items:center;gap:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.top-metrics span{color:var(--muted)}
+.top-metrics b{color:#fff}
+#roles{grid-area:roles;min-width:0;display:flex;align-items:center;gap:6px;overflow-x:auto;padding:0 2px;scrollbar-width:thin}
+.role-chip{height:34px;min-width:0;display:flex;align-items:center;gap:6px;padding:4px 10px;background:#171b30;border:1px solid var(--line);border-radius:10px;white-space:nowrap}
+.role-chip span{color:var(--muted);font-size:11px}
+.role-chip strong{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#game{grid-area:game;position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#10204f;box-shadow:0 16px 40px #0005}
+#game canvas{width:100%;height:100%;display:block;touch-action:manipulation}
+#tools{position:absolute!important;top:8px!important;left:8px!important;right:8px;max-width:calc(100% - 16px);display:flex;gap:3px;padding:4px;overflow-x:auto;white-space:nowrap;background:#0d1020aa;border:1px solid #ffffff18;border-radius:12px;scrollbar-width:thin}
+#tools button{flex:none;margin:0;padding:5px 8px;background:#202541ef;font-size:12px}
+#action-queue{position:absolute;left:8px;right:8px;bottom:45px;max-height:72px;overflow:auto;pointer-events:none}
+#action-queue button{pointer-events:auto}
+#pie button{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 4px 14px #0009}
+#ov{position:absolute;left:10%;right:10%;bottom:10px;display:none;padding:9px 14px;text-align:center;font-weight:700;background:linear-gradient(90deg,#d32e80dd,#6437bddd);border:1px solid #ffffff35;border-radius:12px;pointer-events:none}
+#app>.g{grid-area:side;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px}
+#side-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#side-tabs button{margin:0;padding:7px 3px;background:transparent;border-color:transparent;color:var(--muted);font-size:12px}
+#side-tabs button[aria-selected="true"]{background:#292e4b;border-color:#ffffff20;color:#fff}
+.side-pane{display:none;min-width:0;min-height:0;overflow:auto;scrollbar-width:thin}
+.side-pane.active{display:block}
+#me .player-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#me .player-head img{flex:none}
+#me .player-head small{display:block;max-width:260px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#me .need-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#me .meter-card{min-width:0;padding:6px 8px;background:#ffffff06;border:1px solid #ffffff0c;border-radius:9px}
+#me .meter-label{display:flex;justify-content:space-between;gap:4px;font-size:11px}
+#me .meter-label strong{font-variant-numeric:tabular-nums}
+.b{display:block;width:100%;height:6px;margin-top:4px;overflow:hidden;background:#090d1d;border-radius:99px;vertical-align:middle}
+.b i{display:block;height:100%;border-radius:inherit;transition:width .25s}
+#me details{margin-top:9px;color:var(--muted);font-size:11px}
+#me summary{cursor:pointer;color:#d4d8ea}
+#rel [data-i]{padding:5px 2px;border-bottom:1px solid #ffffff0d}
+#rel [data-i] img{flex:none;width:36px!important;height:36px!important}
+#social{height:100%;display:none;flex-direction:column}
+#social.active{display:flex}
+#social .panel-heading{margin-bottom:6px;color:#e8e9f4;font-weight:700}
+#tw{height:auto!important;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain}
+#tw>div,#tw>p{margin:0;padding:8px 2px;border-bottom:1px solid #ffffff0e;font-size:12px}
+#tw small{color:var(--muted)}
+#log{height:100%;overflow:auto;background:transparent;font-size:12px;overscroll-behavior:contain}
+#log>div{padding:5px 0;border-bottom:1px solid #ffffff0b}
+#chat{grid-area:chat;min-width:0;padding:7px 10px}
+#chat input{width:calc(100% - 180px)!important;min-width:120px;background:#101428;color:#fff;border:1px solid var(--line);border-radius:9px}
+#chat button{padding:6px 10px}
+.o{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:14px;background:#080a13c9;backdrop-filter:blur(8px)}
+.o>div{width:min(100%,480px);max-height:90dvh;overflow:auto;text-align:center}
+.z{position:relative;height:22px;margin:10px;background:#0c2350;border-radius:8px}
+.z b,.z i{position:absolute;top:0;height:100%}
+.z b{background:#4c4}
+.z i{width:4px;background:#fff}
 #m{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.p{background:linear-gradient(145deg,#262b45ee,#151829ee);border:1px solid #ffffff22;box-shadow:0 8px 24px #0006;border-radius:16px}button{transition:.12s;border-radius:999px;background:linear-gradient(#4a5380,#2c3154);border:1px solid #ffffff33}button:hover{filter:brightness(1.3);transform:translateY(-1px)}#pie button{transform:translate(-50%,-50%)}.b{border-radius:9px;overflow:hidden;height:10px}.b i{border-radius:9px;transition:width .4s}#mc{animation:pop .25s}@keyframes pop{from{transform:scale(.85);opacity:0}}#ov{background:linear-gradient(90deg,#e0246ecc,#7b2ff7cc)!important;border-radius:999px!important;font-weight:700;animation:pop .25s}#home{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:radial-gradient(circle,#43206e,#090b1a 75%);text-align:center;overflow:auto}#home h1{font-size:40px;letter-spacing:3px;margin:8px;background:linear-gradient(90deg,#3ff,#f4d,#fd3);-webkit-background-clip:text;color:transparent}#home button{display:block;width:240px;margin:8px auto;padding:12px}
-@media (min-width:1100px){
- #app{display:grid;grid-template-columns:minmax(620px,1fr) 360px;grid-template-areas:"top top" "roles roles" "game side" "log side" "chat side";gap:8px;padding:8px}
- #top{grid-area:top;margin:0}
- #roles{grid-area:roles;max-height:112px}
- #game{grid-area:game;margin:0;min-height:520px}
- #app>.g{grid-area:side;display:grid;grid-template-columns:1fr;align-content:start;max-height:calc(100vh - 180px);overflow-y:auto;padding-right:2px}
- #app>.g>.p{margin:0 0 8px}
- #tw{height:220px!important}
- #log{grid-area:log;height:210px;margin:0}
- #chat{grid-area:chat;margin:0}
- #chat input{width:calc(100% - 180px)!important}
- #tools{max-width:calc(100% - 8px);overflow-x:auto;white-space:nowrap}
+#mc{animation:pop .25s}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+#home{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto;background:radial-gradient(circle at 50% 20%,#34264c,#090b18 75%);text-align:center}
+#home h1{margin:8px;font-size:clamp(30px,5vw,46px);letter-spacing:.08em;background:linear-gradient(90deg,var(--cyan),var(--pink));-webkit-background-clip:text;color:transparent}
+#home button{display:block;width:min(260px,80vw);margin:8px auto;padding:11px}
+@media (max-width:899px){
+ body{overflow:auto}
+ #app{height:auto;min-height:100dvh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(220px,40dvh) minmax(220px,1fr) auto;grid-template-areas:"top" "roles" "game" "side" "chat";padding:6px;gap:6px;overflow:visible}
+ #top{flex-wrap:wrap;gap:4px 10px;padding:7px 10px}
+ .top-phase{flex:1;text-align:right}
+ .top-metrics{width:100%;justify-content:flex-end;gap:12px;font-size:11px}
+ #roles{height:38px}
+ .role-chip{height:32px;padding:4px 8px}
+ #game{height:40dvh;min-height:220px;max-height:440px}
+ #app>.g{min-height:220px}
+ #chat{flex-wrap:wrap}
+ #chat input{width:calc(100% - 170px)!important}
 }
-@media (max-width:1099px){
- #app{padding:4px}
- #app>.g{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
- #tw{height:280px!important}
- #log{height:180px}
-}
-@media (max-width:600px){
- #app{padding:2px}
- #top{font-size:12px}
- #roles{max-height:92px}
- #tw{height:220px!important}
+@media (max-width:520px){
+ #app{padding:4px;grid-template-rows:auto auto minmax(210px,35dvh) minmax(220px,1fr) auto}
+ #top{gap:2px 8px}
+ .top-brand{font-size:11px}
+ .top-brand .logo{font-size:17px}
+ .top-phase{font-size:11px}
+ .top-metrics{justify-content:space-between}
+ #side-tabs button{font-size:11px}
+ #me .need-grid{gap:4px}
+ #me .meter-card{padding:5px 6px}
  #chat input{width:100%!important;margin-bottom:4px}
- #chat button{width:calc(50% - 4px)}
- #log{height:160px}
 }
 </style></head><body><div id="app">
-<div class="p" id="top"></div><div id="roles" style="display:flex;gap:6px;overflow-x:auto;padding:0 4px"></div>
+<div class="p" id="top"></div><div id="roles"></div>
 <div id="game" style="position:relative;overflow:hidden"><canvas id="c"></canvas><div id="tools" style="position:absolute;top:4px;left:4px"></div><div id="pie"></div><div id="ov"></div></div>
-<div class="g"><div class="p" id="me"></div><div class="p" id="rel"></div><div class="p"><b>📱 Torcida aqui fora</b> (só você vê)<div id="tw" style="height:240px;overflow:auto"></div></div></div>
-<div class="p" id="chat" style="display:none"><b id="cinfo"></b><br><input id="ct" maxlength="120" placeholder="Mensagem para a sala" style="width:60%"><button id="cs">Enviar</button><button id="cx">Sair da sala</button></div><div class="p" id="log"></div></div>
+<div class="g">
+ <nav id="side-tabs" aria-label="Painéis do jogo">
+  <button type="button" data-panel="me" aria-selected="true">Minha casa</button>
+  <button type="button" data-panel="rel" aria-selected="false">Relações</button>
+  <button type="button" data-panel="social" aria-selected="false">Torcida</button>
+  <button type="button" data-panel="log" aria-selected="false">Diário</button>
+ </nav>
+ <div class="p side-pane active" id="me"></div><div class="p side-pane" id="rel"></div>
+ <div class="p side-pane" id="social"><div class="panel-heading">📱 Torcida aqui fora <small>· só você vê</small></div><div id="tw"></div></div>
+ <div class="p side-pane" id="log" aria-live="polite"></div>
+</div>
+<div class="p" id="chat" style="display:none"><b id="cinfo"></b><input id="ct" maxlength="120" placeholder="Mensagem para a sala"><button id="cs">Enviar</button><button id="cx">Sair da sala</button></div></div>
 <div id="home"><div></div></div><div class="o" id="m"><div class="p" id="mc"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -346,8 +411,7 @@ g.traverse(o=>o.userData.i=a.i);scene.add(g);return{g,body3,legs,arms,water,blan
 let yaw=0,dist=15,tx=7,tz=6,dirtKey='';
 const humor=a=>a.hangover?'🤕':a.need.Sono<30?'🥱':a.need.Fome<30?'🤤':a.mood<=-2?'😡':a.mood<0?'😢':a.mood>=2?'😄':a.pair>=0?'🥰':'🙂';
 function draw(){if(myCam){view=me.f;cam=false;follow=0}T=performance.now()/1000;const f=me.out?0:cam?A[follow].f:view,F=A[follow],w=cv.parentNode.clientWidth||760;
-const desktop=window.innerWidth>=1100;
-const h=Math.round(desktop?Math.max(520,Math.min(window.innerHeight*.62,w*.68)):w*(w<600?.95:.72));
+const h=Math.max(1,Math.round(cv.parentNode.clientHeight||Math.min(window.innerHeight*.72,w*.68)));
 if(cv.dataset.w!=w+'x'+h){cv.dataset.w=w+'x'+h;rd.setSize(w,h,false);eye.aspect=w/h;eye.updateProjectionMatrix()}
 floors.forEach((g,i)=>g.visible=i==f);
 const key=dirt.length+':'+f;if(key!=dirtKey){dirtKey=key;const d=floors[f].getObjectByName('dirt');d.clear();dirt.filter(v=>v[0]==f).forEach(v=>{cy(d,.22,.22,.012,'#4a3520',v[1],0,v[2]);bx(d,.12,.04,.08,'#ddd2b0',v[1]+.2,0,v[2]-.1)})}
@@ -388,10 +452,7 @@ $('nm').value=me.n;$('nick').value=me.nickname||'';$('pron').value=me.pronouns||
 function shop(){if((day-1)%7)return log('🛒 Compras só uma vez por semana (dias 1, 8, 15…).');const g=me.vip?'tct':'tcn',mates=alive().filter(a=>a!=me&&a.vip==me.vip);
 const give=v=>()=>{v=Math.min(v,me.coins);me.coins-=v;kitty[g]+=v;log(`💰 Você colocou ${v} na vaquinha.`);ev(shop)},buy=(c,n)=>()=>{if(kitty[g]>=c){kitty[g]-=c;food[g]+=n;log('🛒 Compra do grupo feita!')}else log('A vaquinha não dá.');ev(shop)};
 modal(`<h3>Compras do grupo ${me.vip?'Tá com Tudo':'Tá com Nada'}</h3>Suas estalecas: ${me.coins}<br>Vaquinha: <b>${kitty[g]}</b> · Despensa: ${food[g]}`,[['Dar 10',give(10)],['Dar 30',give(30)],['Dar tudo',give(1e4)],['🙏 Pedir ao grupo (1x por dia)',()=>{if(done.pedir){log('O grupo já colaborou hoje.');return ev(shop)}done.pedir=1;mates.forEach(a=>{const v=Math.min(a.coins,R(30));a.coins-=v;kitty[g]+=v;log(`${a.n} deu ${v} estalecas.`)});ev(shop)}],['Comprar cesta +5 (40)',buy(40,5)],['Comprar banquete +12 (90)',buy(90,12)],['Sair']])}
-function ui(){$('top').innerHTML=`<b>Dia ${day} · ${clock()}</b> · ${['Líder + Festa','Anjo + Big Fone','Formação do Paredão','Eliminação ao vivo'][(day-1)%4]} · 💰${me.coins} · 📣 público ${me.pop|0}% ${me.pop<35?'(hate)':me.pop>65?'(adorado)':''}<br>👑 Líder: ${A[leader]?.n||'—'}${A[guest]?' (convidado no quarto: '+A[guest].n+')':''} · 👹 ${A[monster]?.n||'—'} · 🔥 ${wall.map(i=>A[i].n).join(', ')||'—'} · 🧹 casa ${Math.max(0,100-dirt.length*3)}% limpa · 🍽️ ${pratos} pratos sujos · 🚨 ${punCount} punições${allTCN?' — TODOS NO TÁ COM NADA':''}`;
-$('top').innerHTML+='<br>🌟 Queridinhos: '+alive().sort((a,b)=>b.pop-a.pop).slice(0,3).map((a,i)=>['🥇','🥈','🥉'][i]+' '+a.n+' '+(a.pop|0)+'%').join(' · ');
-$('me').innerHTML=`<b>${me.n} ${humor(me)} ${me.team} · ${me.vip?'TÁ COM TUDO 😎':'TÁ COM NADA 🥲'}</b> (comida: ${food[me.vip?'tct':'tcn']})<br>`+Object.entries(me.need).map(([k,v])=>`${bar(v)} ${k}`).join('<br>')+`<br>${bar(me.bat,'#4cf')} Microfone<br>${SK.map(s=>`${s} ${me.sk[s]|0}`).join(' · ')}<br>Tarefas: ${['cozinhar','varrer','louça','roupa','confessar','raiox'].map(k=>(done[k]?'✅':'⬜')+k).join(' ')}`;
-$('rel').innerHTML=`<b>Relacionamentos</b> · ações: ${acts}<br>`+alive().filter(a=>a!=me).map(a=>{const e=r(0,a.i),sentimento=e.f>=70?'Afinidade':e.f<=25?'Repúdio':'Neutro';return`<div>${a.pair==0?'💞':''}${allies.has(a.i)?'🛡️aliado ':''}${rivals.has(a.i)?'⚔️rival ':''}${humor(a)} <small>${a.team} · ${a.personality}</small> <b style="color:${a.top}">${a.nickname||a.n}</b> <small>${sentimento}</small> 🤝${bar(e.f,'#6d5')} ❤️${bar(e.r,'#f59')}</div>`}).join('')}
+function ui(){$('top').innerHTML=`<div class="top-brand"><span class="logo">◉</span><strong>CASA <em>VIGIADA</em></strong></div><div class="top-phase">${['Líder + Festa','Anjo + Big Fone','Formação do Paredão','Eliminação ao vivo'][(day-1)%4]}</div><div class="top-metrics"><span>Dia <b>${day} · ${clock()}</b></span><span>💰 <b>${me.coins}</b></span><span>📣 <b>${me.pop|0}%</b></span></div>`}
 const hide=()=>$('pie').innerHTML='';
 function pie(px,py,list){hide();const w=cv.clientWidth,h=cv.clientHeight,rx=95,ry=Math.min(120,h/2-20);px=Math.max(rx+50,Math.min(w-rx-50,px));py=Math.max(ry+18,Math.min(h-ry-18,py));
 list.concat([['✖',null]]).forEach(([t,fn],i,l)=>{if(!fn){const z=btn($('pie'),'✖',hide);z.style.left=px+'px';z.style.top=py+'px';z.style.background='#a22';return}l=list;const b=btn($('pie'),t,()=>{hide();fn();ui()}),g=i/l.length*6.283-1.57;b.style.left=px+Math.cos(g)*rx+'px';b.style.top=py+Math.sin(g)*ry+'px'})}
@@ -448,7 +509,7 @@ btn($('tools'),'☰ Menu',()=>menuHome());
 const st={votes:[],tent:0,don:{},won:[],imm:[],falso:0,back:-1,branco:0,queri:0,open:false,quit:0};
 const swap=(o,n)=>PLAN.forEach(d=>d.forEach(e=>e[1]===o&&(e[1]=n)));
 const face=(a,s=48)=>{const k=document.createElement('canvas');k.width=k.height=80;const g=k.getContext('2d');g.fillStyle='#38406b';g.fillRect(0,0,80,80);g.setTransform(2.6,0,0,2.6,0,0);body(g,15,59,a,0,0,0);return`<img src="${k.toDataURL?.()}" width="${s}" height="${s}" style="border-radius:50%;border:2px solid #fd3;vertical-align:middle" alt="${a.n}">`};
-let roleKey='';const ui0=ui;ui=()=>{ui0();const l=[['👑 Líder',[leader],'#ffd23f'],['😇 Anjo',[angel],'#7fe3ff'],['👹 Monstro',[monster],'#39ff6a'],['🛡️ Imunes',[...st.imm,shield],'#ddd'],['🔥 Paredão',wall,'#ff5470']];const k=JSON.stringify(l)+me.top;if(k!=roleKey){roleKey=k;$('roles').innerHTML=l.map(([t,ids,c])=>`<div class="p" style="border-color:${c};min-width:110px;text-align:center"><b style="color:${c}">${t}</b><br>${[...new Set(ids)].filter(i=>A[i]).map(i=>face(A[i])+'<br><small>'+A[i].n+'</small>').join(' ')||'—'}</div>`).join('')+'<div class="p" id="stock" style="min-width:130px"></div>'}$('stock').innerHTML=`🍚 <b>Estoque dos grupos</b><br>Tá com Tudo: ${food.tct}<br>Tá com Nada: ${food.tcn}`};
+let roleKey='';const ui0=ui;ui=()=>{ui0();const l=[['👑 Líder',[leader],'#ffd23f'],['😇 Anjo',[angel],'#7fe3ff'],['👹 Monstro',[monster],'#39ff6a'],['🛡️ Imunes',[...st.imm,shield],'#ddd'],['🔥 Paredão',wall,'#ff5470']];const k=JSON.stringify([l,me.top,food.tct,food.tcn,A.map(a=>a.out)]);if(k!=roleKey){roleKey=k;$('roles').innerHTML=l.map(([t,ids,c])=>`<div class="role-chip" style="border-color:${c}"><span>${t}</span><strong>${[...new Set(ids)].filter(i=>A[i]&&!A[i].out).map(i=>A[i].nickname||A[i].n).join(', ')||'—'}</strong></div>`).join('')+'<div class="role-chip"><span>🍚 Estoque</span><strong>Com Tudo ${food.tct} · Com Nada ${food.tcn}</strong></div>'}};
 // provas: quem venceu ou foi vetado não joga outra no dia
 const contest0=contest;contest=(n,skip,cb)=>{let sk=[...skip,...st.won,veto];if(alive().filter(a=>!sk.includes(a.i)).length<2)sk=skip;contest0(n,sk,(w,l)=>{st.won.push(w.i);cb(w,l);if(n=='Prova do Anjo')angelPower(w)})};
 function angelPower(w){const info_=()=>{const t=['Líder e festa','Anjo e Big Fone','formação de paredão','eliminação ao vivo'][day%4];return`Amanhã tem ${t}.${!st.falso?' Pode haver Paredão Falso.':''}${!st.branco?' O Quarto Branco ainda vai abrir.':''}`};
@@ -698,7 +759,7 @@ const NEW={Social:70,Conforto:70,Roupa:90,Sanidade:100},fill=()=>A.forEach(a=>{f
 Object.assign(URG,{Conforto:'s',Roupa:'Q'});
 const load0=load;load=()=>{const ok=load0();fill();A.forEach(a=>{a.drunk=Number(a.drunk)||0;a.binged=!!a.binged;a.hangover=!!a.hangover});return ok};
 const ICON={Fome:'🍔',Sede:'💧',Sono:'😴',Bexiga:'🚽',Higiene:'🚿',Diversão:'🎮',Sanidade:'🧠',Social:'🗣️',Conforto:'🛋️',Roupa:'👕'};
-const ui1=ui;ui=()=>{ui1();$('me').innerHTML=`<b>${face(me,40)} ${me.nickname?me.nickname+' · '+me.n:me.n} ${humor(me)}</b> · ${me.vip?'TÁ COM TUDO 😎':'TÁ COM NADA 🥲'}${me.drunk>0?' · 🥴 alto(a)':''}${me.hangover?' · 🤕 ressaca':''}<br><small>${me.personality||''} · ${me.style||''} · ${me.objective||''}${me.bio?' · “'+me.bio+'”':''}</small><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0">${[...Object.entries(me.need),['Microfone',me.bat]].map(([k,v])=>`<div style="background:#0005;border-radius:10px;padding:5px;border:1px solid ${v<30?'#f55':'#fff2'}">${ICON[k]||'🎙️'} ${k} <b style="float:right">${v|0}</b><div class="b" style="width:100%"><i style="display:block;width:${v}%;height:100%;background:${v<30?'#f4515c':v<60?'#ffc83d':'#4ade80'}"></i></div></div>`).join('')}</div><small>${SK.map(k=>`${k} ${me.sk[k]|0}`).join(' · ')}<br>${['cozinhar','varrer','louça','roupa','confessar','raiox'].map(k=>(done[k]?'✅':'⬜')+k).join(' ')}</small>`};
+const ui1=ui;ui=()=>{ui1();const needs=[...Object.entries(me.need),['Microfone',me.bat]];$('me').innerHTML=`<div class="player-head">${face(me,40)}<div><strong>${me.nickname?me.nickname+' · '+me.n:me.n} ${humor(me)}</strong><small>${me.vip?'TÁ COM TUDO':'TÁ COM NADA'}${me.drunk>0?' · 🥴 alto(a)':''}${me.hangover?' · 🤕 ressaca':''}</small></div></div><div class="need-grid">${needs.map(([k,v])=>`<div class="meter-card"><div class="meter-label"><span>${ICON[k]||'🎙️'} ${k}</span><strong>${v|0}%</strong></div><div class="b"><i style="width:${v}%;background:${v<30?'#f4515c':v<60?'#ffc83d':'#4ade80'}"></i></div></div>`).join('')}</div><details><summary>Perfil, habilidades e tarefas</summary><small>${me.personality||''} · ${me.style||''} · ${me.objective||''}${me.bio?' · “'+me.bio+'”':''}<br>${SK.map(k=>`${k} ${me.sk[k]|0}`).join(' · ')}<br>${['cozinhar','varrer','louça','roupa','confessar','raiox'].map(k=>(done[k]?'✅':'⬜')+k).join(' ')}</small></details>`};
 const soc4=social;social=(a,b,k)=>{soc4(a,b,k);if(a.job){a.need.Social=cl(a.need.Social+18);b.need.Social=cl(b.need.Social+12);if(k!='briga'){addSanity(a,1);addSanity(b,1)}}};
 const use4=use;use=(a,ch,extra,o)=>{use4(a,ch,extra,o);const j=a.job;if(j&&(ch=='Q'||ch=='s')){const cb=j.cb;j.cb=()=>{cb&&cb();if(ch=='Q')a.need.Roupa=100;else a.need.Conforto=cl(a.need.Conforto+45)}}};
 const laundry0=laundry;laundry=()=>{me.need.Roupa=100;laundry0()};
@@ -749,7 +810,7 @@ const useS=use;use=(a,ch,extra,o)=>{if(o&&SOLO.includes(ch)&&busy(a,o)){a==me&&l
 const c5=click;click=(f,o,px,py)=>{const{x,y,c}=o,dr=dirt.some(d=>d[0]==f&&d[1]==x&&d[2]==y);if((dr||'CRkFIK'.includes(c))&&party<=0&&(f!=3||suite(me)))return go(me,f,x,y,'walk',1,()=>c5(f,o,px,py));c5(f,o,px,py)};
 // fila de ações estilo The Sims
 let TQ=[],cur='',U=0,qk='';
-const qd=document.createElement('div');qd.style.cssText='padding:0 4px';$('c').parentNode.after(qd);
+const qd=document.createElement('div');qd.id='action-queue';$('game').appendChild(qd);
 const enq=(label,fn)=>{if(TQ.length>=6)return log('Fila cheia.');TQ.push({label,fn});qui()};
 const goQ=go;go=(a,f,x,y,act,dur,cb)=>U&&a==me?enq('🚶 '+(OBJ[at(f,x,y)]?.[0]||'Andar'),()=>goQ(a,f,x,y,act,dur,cb)):goQ(a,f,x,y,act,dur,cb);
 const useQ=use;use=(a,ch,e,o)=>U&&a==me?enq(OBJ[ch]?.[0]||'Ação',()=>useQ(a,ch,e,o)):useQ(a,ch,e,o);
@@ -993,5 +1054,6 @@ if(st.sit!=day&&min>=660&&livre()){st.sit=day;st.ev=abs();st.cn++;day%2?situacao
 else if(!open&&min>=480&&min<1320&&Math.random()<gm/240)revide();
 checkSanity();if(me.out)quitB.style.display='none';painel()};
 }
+document.querySelectorAll('#side-tabs [data-panel]').forEach(tab=>tab.addEventListener('click',()=>{const panel=tab.dataset.panel;document.querySelectorAll('#side-tabs [data-panel]').forEach(button=>button.setAttribute('aria-selected',String(button===tab)));document.querySelectorAll('.side-pane').forEach(pane=>pane.classList.toggle('active',pane.id===panel))}));
 const had=load();ui();menuHome(had);requestAnimationFrame(loop);
 </script></body></html>
