@@ -550,16 +550,16 @@ if(min>=600&&!fired.has('x')){fired.add('x');A.slice(1).forEach(a=>!a.out&&!a.xr
 if(Math.random()<gm/2500)pick([surprise,ring])();
 if(secrets.length&&Math.random()<gm/200)reveal();
 if(Math.random()<gm/90&&dirt.length<30){const a=pick(alive());dirt.push([a.f,Math.round(a.x),Math.round(a.y)])}
-const festaAtiva=party>0;party=Math.max(0,party-gm);if(festaAtiva&&party===0&&st.partyDay==day){min=1499;alive().forEach(a=>cancelAction(a));clearActionQueue();news('🌙 A festa terminou. A casa vai dormir.')}
+const festaAtiva=party>0;party=Math.max(0,party-gm);if(festaAtiva&&party===0&&st.partyDay==day){min=1500;alive().forEach(a=>cancelAction(a));clearActionQueue();news('🌙 A festa terminou. A casa vai dormir.')}
 for(const a of alive()){const n=a.need,h=gm/120,sl=a.act=='B'||a.act=='L'||a.noBed&&a.act=='s';n.Fome=cl(n.Fome-5*h);n.Sede=cl(n.Sede-(6+(climate.effect=='heat'?3:0))*h);n.Sono=cl(n.Sono+(sl?15:-4.5)*h);n.Bexiga=cl(n.Bexiga-(sl?2:7)*h);n.Higiene=cl(n.Higiene-(4+dirt.length/10)*h);n.Diversão=cl(n.Diversão-4*h);if(n.Conforto!=null&&climate.effect=='cold')n.Conforto=cl(n.Conforto-2*h);if(n.Conforto!=null&&climate.effect=='rain'&&a.f==2)n.Conforto=cl(n.Conforto-1.5*h);
 a.st-=dt*12;if(!sl)a.bat=cl(a.bat-4*h);if(a.bat<=0){punish(a,'ficou sem microfone');a.bat=30}a.frozen=a.chat>0||!a.talk&&A.some(x=>x.talk==a);if(a.frozen){a.chat-=gm;continue}a.t-=gm;
 if(a!=me&&!sl){if(a.bat<8){a.bat=100;log('🔋 '+a.n+' trocou a bateria.')}else if(a.bat<35&&a.job?.act!='K'&&a.act!='K')use(a,'K')}else if(a==me&&a.bat<25&&!a.warn){a.warn=true;log('⚠️ Microfone fraco! Clique na cadeira do confessionário.')}if(a.bat>50)a.warn=false;
 if((min>=1500||st.partyDay==day&&party<=0)&&!sl&&!(a.noBed&&a.job?.act=='s')&&party<=0&&!(a!=me&&a.bat<35)&&a.job?.act!='B'&&a.job?.act!='L'&&!aoVivo()){use(a,'B')}
 if(a.path.length){const[x,y]=a.path[0],s=dt*4.5*speed,dx=x-a.x,dy=y-a.y,d=Math.hypot(dx,dy);if(d<=s){a.x=x;a.y=y;a.path.shift()}else{a.x+=dx/d*s;a.y+=dy/d*s}}
-else if(a.job){const j=a.job;if(a.stairs){a.f=j.f;[a.x,a.y]=STAIR[a.f];route(a)}else{a.job=null;a.act=j.act;a.t=j.dur;a.cb=j.cb;a.obj=at(j.f,j.x,j.y)=='.'?null:[j.x,j.y]}}
+else if(a.job){const j=a.job;if(a.stairs){a.f=j.f;[a.x,a.y]=STAIR[a.f];if(a==me){cam=false;follow=0;view=a.f}route(a)}else{a.job=null;a.act=j.act;a.t=j.dur;a.cb=j.cb;a.obj=at(j.f,j.x,j.y)=='.'?null:[j.x,j.y]}}
 else if(a.act&&a.t<=0){const f=a.cb;a.act='';a.obj=null;a.cb=null;f&&f()}
 else if(!a.act&&min<1500&&!aoVivo()&&party<=0&&Math.random()<gm/(a==me?60:18))a==me?(Object.keys(URG).some(k=>n[k]<15)&&ai(a)):ai(a)}
-if(min>=1500){if(PLAN[(day-1)%4].some(e=>!fired.has(e[0]))||tv=='fone'||party>0||aoVivo()||!alive().every(dormindo))min=1499;else newDay()}}
+if(min>=1500){if(PLAN[(day-1)%4].some(e=>!fired.has(e[0]))||tv=='fone'||party>0||aoVivo()||!alive().every(dormindo))min=1500;else newDay()}}
 const P=(x,y)=>[(x-y)*26,(x+y)*13];let ox=0,oy=0,T=0;
 function poly(c,pts){X.fillStyle=c;X.beginPath();pts.forEach((p,i)=>X[i?'lineTo':'moveTo'](p[0],p[1]));X.fill()}
 function oval(c,x,y,w,h,g){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()}
@@ -690,7 +690,7 @@ l.push(['⚔️ Inimigo',()=>rival(p)]);l.push(['🤝 Complô',()=>chooser(`Comp
 function click(f,{x,y,c},px,py){if(dirt.some(d=>d[0]==f&&d[1]==x&&d[2]==y))return sweepGame();
 if(f==3&&!suite(me))return log('🔒 Só o Líder e quem ele convidar entram aqui.');
 if(f==2&&manut>0)return log('🚧 Área externa em manutenção.');if(c=='.')return go(me,f,x,y,'',1,null);if(c=='#'||c=='P'&&!use)return;
-if(c=='S')return pie(px,py,MAP.map((_,i)=>[['Térreo','Quartos','Área externa','Quarto do Líder'][i],()=>{if(i==2&&manut>0)return log('🚧 Área externa em manutenção.');view=i;go(me,i,...STAIR[i],'',1,null)}]));
+if(c=='S')return pie(px,py,MAP.map((_,i)=>[['Térreo','Quartos','Área externa','Quarto do Líder'][i],()=>{if(i==2&&manut>0)return log('🚧 Área externa em manutenção.');go(me,i,...STAIR[i],'',1,null)}]));
 if(!allowed(me,f,x,c)&&c=='F')return pie(px,py,[['😈 Comer do outro grupo',steal]]);if(!allowed(me,f,x,c))return log(`🔒 Essa é a cozinha do ${me.vip?'Tá com Nada':'Tá com Tudo'}.`);
 const o={f,x,y},u=()=>use(me,c,undefined,o);
 if(c=='@')return pie(px,py,[['🔴 Apertar o botão da desistência',()=>modal('Apertar o botão da desistência? Não tem volta.',[['Apertar',()=>desistirDaCasa()],['Cancelar']])],['📜 Como funciona',()=>info('O botão da desistência remove você da disputa imediatamente. O programa registra sua saída e o jogo continua sem você.')]]);
@@ -1353,8 +1353,8 @@ tkU(dt);
 if(!open){if(nL){st.pL=L;escolher(A[leader],'Líder')}else if(nA){st.pA=angel+':'+outs.length;escolher(A[angel],'Anjo')}}
 const gm=dt*4*speed;alive().forEach(a=>{if(deita(a))a.need.Conforto=cl(a.need.Conforto+gm*.35);else if(a.obj&&!a.act&&!a.path.length&&'BL'.includes(at(a.f,...a.obj)))acorda(a)});
 if(manut>0){manut=Math.min(manut,120);alive().filter(a=>a.f==2).forEach(a=>{acorda(a);Object.assign(a,{f:0,x:4+a.i,y:5})})}
-if(min>=1500&&party<=0&&tv!='fone'&&alive().every(dormindo)&&(st.sec||dormindo(me))&&PLAN[(day-1)%4].every(e=>fired.has(e[0])))min=1499;
-if(st.sec&&min>=1500&&party<=0&&PLAN[(day-1)%4].every(e=>fired.has(e[0])))min=1499;
+if(min>=1500&&party<=0&&tv!='fone'&&alive().every(dormindo)&&(st.sec||dormindo(me))&&PLAN[(day-1)%4].every(e=>fired.has(e[0])))min=1500;
+if(st.sec&&min>=1500&&party<=0&&PLAN[(day-1)%4].every(e=>fired.has(e[0])))min=1500;
 if(st.sit!=day&&min>=660&&livre()){st.sit=day;st.ev=abs();st.cn++;day%2?situacao():revide()}
 else if(!open&&min>=480&&min<1320&&Math.random()<gm/240)revide();
 checkSanity();if(me.out)quitB.style.display='none';painel()};
