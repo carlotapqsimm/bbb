@@ -364,7 +364,7 @@ if(!allowed(me,f,x,c)&&c=='F')return pie(px,py,[['😈 Comer do outro grupo',ste
 const o={f,x,y},u=()=>use(me,c,undefined,o);
 if(c=='C')return cook();if(c=='R')return wardrobe();if(c=='k')return me.i==leader?central():log('Só o Líder usa a Central.');
 if(c=='K')return pie(px,py,[['🔋 Trocar bateria',u],['🎙️ Falar ao público',()=>use(me,'K',1,o)]]);
-if(c=='F')return pie(px,py,[['🍽️ Comer',u],['🛒 Compras',shop],['🙈 Esconder comida',hideFood],['🍫 Comer escondido',eatHidden]]);
+if(c=='F')return pie(px,py,[['🍽️ Comer',u],['🙈 Esconder comida',hideFood],['🍫 Comer escondido',eatHidden]]);
 if(c=='I')return pie(px,py,[['🥤 Beber água',u],['🧽 Lavar louça',dishes]]);u()}
 const ray=new THREE.Raycaster();let down=null;
 cv.onpointerdown=e=>{down=[e.clientX,e.clientY,yaw,false];cv.setPointerCapture(e.pointerId)};
@@ -432,7 +432,7 @@ const day0=newDay;newDay=()=>{day0();st.won=[];if(st.back>=0){const a=A[st.back]
 // muito mais interações
 const MORE={piada:[8,0,'Conhece a do paredão?','KKKKK para!','Sem graça.'],dançar:[7,5,'Bora dançar?','Bora!','Agora não.'],cochicho:[6,0,'Vem cá, segredo…','Conta tudo!','Tô fora.'],massagem:[8,6,'Deita que eu faço massagem.','Que delícia…','Mão pesada!'],consolar:[12,2,'Tô aqui com você.','Obrigado(a) 🥺','Não preciso.'],desabafo:[9,1,'Preciso desabafar.','Pode falar.','De novo?'],cartas:[7,0,'Uma partida de baralho?','Vou te ganhar!','Cansei.'],desculpa:[14,0,'Me desculpa por aquilo.','Tá perdoado.','Vou pensar.'],look:[5,4,'Esse look tá tudo!','Amei, obrigado!','Sei…'],comida:[10,2,'Fiz um prato pra você.','Você é tudo!','Tá salgado.'],declarar:[3,14,'Penso em você o dia todo.','Eu também 🥰','Calma…'],cafuné:[5,9,'Quer um cafuné?','Quero muito.','Não.'],zoar:[-6,0,'Planta detected!','Ha ha, palhaço.','Vai se ferrar!'],pegadinha:[-9,0,'BU!','Que susto!','Idiota!'],provocar:[-14,-4,'Seu jogo é fraco.','Veremos.','Fraco é você!'],ignorar:[-8,-6,'*vira a cara*','Uai?','Grosso(a)!']};
 const soc0=social;social=(a,b,k)=>{soc0(a,b,k);const d=MORE[k];if(d&&a.job){const c=a.job.cb;a.job.cb=()=>{c();const e=r(a.i,b.i);e.f=cl(e.f+d[0]);e.r=cl(e.r+d[1]);say(a,d[2]);Math.random()<.4&&remember(a.i,d[0]<0?'zoeira':k=='dançar'?'danca':'carinho',b.i);say(b,e.f>30?d[3]:d[4])}}};
-const menu0=menu;menu=(p,x,y)=>{const sub=ks=>()=>pie(x,y,ks.map(k=>[k,()=>{if(acts<1)return log('Limite de ações do dia!');acts--;social(me,p,k)}])),K_=Object.keys(MORE);pie(x,y,[['⭐ Clássicas',()=>menu0(p,x,y)],['😊 Amizade',sub(K_.slice(0,10))],['❤️ Romance',sub(['declarar','cafuné','massagem','dançar','look'])],['😈 Treta',sub(K_.slice(12,16))],['🤝 Juntos',sub(['conselho','brinde','treino','estratégia','receita'])]])};
+const menu0=menu;menu=(p,x,y)=>{const sub=ks=>()=>pie(x,y,ks.map(k=>[k,()=>{if(acts<1)return log('Limite de ações do dia!');acts--;social(me,p,k)}])),K_=Object.keys(MORE);pie(x,y,[['⭐ Clássicas',()=>menu0(p,x,y)],['😊 Amizade',sub(K_.slice(0,10))],['❤️ Romance',sub(['declarar','cafuné','massagem','dançar','look'])],['😈 Treta',sub(K_.slice(12,16).concat('jogar água','cuspir','jogar comida','esconder chinelo'))],['🤝 Juntos',sub(['conselho','brinde','treino','estratégia','receita'])]])};
 function selfMenu(x,y){const act=(t,f)=>()=>{me.chat=40;me.chatAct=t;f&&f()};pie(x,y,[['💃 Dançar',act('dance',()=>me.need.Diversão+=10)],['😭 Chorar',act('cry')],['🎉 Comemorar',act('cheer')],['📸 Pose pra câmera',act('cheer',()=>me.pop+=.5)],['😤 Surtar',act('rage',()=>me.pop+=R(9)-4)],['🧘 Meditar',act('talk',()=>me.mood=2)]])}
 let moreT=5,rareT=20;const extra0=extra;extra=(dt,gm)=>{extra0(dt,gm);wall=wall.filter(i=>i!=leader&&i!=shield&&!st.imm.includes(i)&&!A[i].out);if(monster>=0&&(monster==leader||monster==angel))monster=-1;
 if((moreT-=dt*speed)<=0){moreT=20;const l=alive().filter(a=>a!=me&&!a.job&&!a.act&&!a.frozen);if(l.length){const a=pick(l),b=pick(alive().filter(p=>p!=a&&p!=me));b&&social(a,b,pick(Object.keys(MORE)))}}
@@ -783,7 +783,7 @@ function complo(g,t){g.m.forEach(i=>i&&(plots[i]=t.i));news(`🤫 Grupo fechou v
 // comandos na barra de ferramentas
 btn($('tools'),'👥',()=>!open&&menuG());
 btn($('tools'),'🛋️',()=>!open&&modal(`<h3>Conforto da casa</h3>Saldo: ${me.coins}`,[['Almofadas',30,20],['Colchão novo',60,40],['Ofurô',100,70],['Cafeteira',40,25]].map(([n,c,v])=>[`${n} (${c})`,()=>{if(me.coins<c)return log('Estalecas insuficientes.');me.coins-=c;alive().forEach(a=>{a.need.Conforto=cl(a.need.Conforto+v);a.need.Sono=cl(a.need.Sono+v/3)});news(`🛋️ ${me.n} trouxe: ${n}.`)}]).concat([['Fechar']])));
-btn($('tools'),'🏁',()=>{if(!st.final)return log('A campanha final abre quando restarem 3.');if(st.camp==min>>6)return log('Aguarde um pouco para nova ação.');const ac=(t,f)=>[t,()=>{st.camp=min>>6;f();news(`📣 ${me.n}: ${t}.`)}];
+btn($('tools'),'🏁',()=>{if(!st.final)return log('A campanha final abre quando restarem 3.');if(st.camp==day)return log('A campanha só pode ser usada uma vez por dia.');const ac=(t,f)=>[t,()=>{st.camp=day;f();news(`📣 ${me.n}: ${t}.`)}];
  modal('<h3>📣 Campanha final</h3>',[ac('Agradecer ao público',()=>me.pop=cl(me.pop+R(7))),ac('Contar minha história',()=>me.pop=cl(me.pop-3+R(14))),ac('Atacar um finalista',()=>{const a=um(outros()),ok=a.pop<50;a.pop=cl(a.pop-(ok?8:2));me.pop=cl(me.pop+(ok?5:-9))})])});
 // mutirão no confessionário
 const conf0=confess;confess=()=>{if(!wall.length||st.mut==day)return conf0();modal('<h3>Confessionário</h3>',[['📣 Puxar mutirão',()=>chooser('Sobre quem?',wall.map(i=>A[i]),t=>modal(t.n,[['A favor',1],['Contra',-1]].map(([n,s])=>[n,()=>{st.mut=day;const k=me.pop>=55?1:me.pop<35?-1:.3;t.pop=cl(t.pop+12*s*k);news(`📣 Mutirão ${n.toLowerCase()} ${t.n}: ${k<0?'o público reagiu ao contrário!':k<1?'pouca adesão.':'o público abraçou!'}`)}])))],['Responder / conversar',()=>conf0()]])};
@@ -817,6 +817,75 @@ let t_=0;const tick1=tick;tick=dt=>{tick1(dt);if((t_+=dt*speed)<3||open||party>0
 // tweets sobre os acontecimentos
 const T2=[[/grupo|complô|Vazou/i,['Os grupinhos estão fervendo 👀','Esse vazamento vai dar o que falar 🕳️']],[/briga|brigaram/i,['O clima pesou na casa 🍿','Alguém segura essa casa!']],[/desistiu/,['CHOCADO(A) com a desistência 😱']],[/Big Fone|BIG FONE/,['Atende logo esse Big Fone! ☎️']],[/Mutirão/,['Mutirão ativado, votem! 🗳️']],[/HISTÓRICO/,['Paredão histórico, o Brasil parou 🔥']],[/liderança/,['E essa liderança, hein? 📊']],[/festa|FESTA/,['A festa promete entretenimento 🎉']]];
 const tw1=tweet;tweet=t=>{const m=T2.find(x=>x[0].test(t));if(m&&$('tw'))$('tw').insertAdjacentHTML('afterbegin',`<div><b>${um(['@fofoqueira_rj','@vigia24h','@dona_cida'])}</b> ${um(m[1])}</div>`);tw1(t)};
+}
+// ===== 30 dias, regras de eventos, grupos e quarto secreto
+{const abs=()=>day*1440+min,um=l=>l[R(l.length)],mais=(a,b,v)=>{const e=r(a,b);e.f=cl(e.f+v)};
+// uma regra só para eventos aleatórios: 09h–22h, 3h de intervalo, no máximo 3 por dia
+const livre=()=>{if(st.cd!=day){st.cd=day;st.cn=0}return!open&&!queue.length&&party<=0&&tv!='fone'&&min>=540&&min<=1320&&st.cn<3&&abs()-(st.ev||0)>=180&&!PLAN[(day-1)%4].some(e=>e[1]!==camas&&!fired.has(e[0])&&e[0]>min&&e[0]-min<90)};
+const regra=(fn,flag)=>(...x)=>{if(!livre()){flag&&(st[flag]=null);return}st.ev=abs();st.cn++;fn(...x)};
+ring=regra(ring,'bf');leilao=regra(leilao,'ps');surprise=regra(surprise);reveal=regra(reveal);drama=regra(drama);ask=regra(ask);branco=regra(branco);
+// Tá com Tudo / Tá com Nada: 2 + 2, uma vez por liderança e por Anjo
+function escolher(w,cargo){const o=alive().filter(a=>a!=w),por=(t,v)=>{t.vip=v;mais(t.i,w.i,v?12:-15);news(`${v?'🟢':'🔴'} ${cargo} ${w.n}: ${t.n} vai para o Tá com ${v?'Tudo':'Nada'}.`)};w.vip=true;
+if(w!=me){const l=o.sort((a,b)=>r(w.i,b.i).f-r(w.i,a.i).f);l.slice(0,2).forEach(t=>por(t,true));l.slice(2).slice(-2).forEach(t=>por(t,false));return}
+const feito=[],passo=k=>{if(k>3)return;const l=o.filter(a=>!feito.includes(a));l.length&&chooser(`${cargo}: ${k%2+1}º do Tá com ${k<2?'Tudo':'Nada'}`,l,t=>{feito.push(t);por(t,k<2);passo(k+1)})};passo(0)}
+// ninguém fica preso deitado
+const deita=a=>a.act=='B'||a.act=='L';
+const acorda=a=>{a.act='';a.obj=null;a.job=null;a.path=[];const d=dolls[a.i];d&&d.body3.rotation.set(0,0,0)};
+const goU=go;go=(a,f,x,y,act,dur,cb)=>{if(st.sec&&f==3&&a!=me)return;if(deita(a)||a.obj)acorda(a);goU(a,f,x,y,act,dur,cb)};
+const socU=social;social=(a,b,k)=>{if(a!=me&&(deita(a)||deita(b)))return;socU(a,b,k)};
+Object.assign(MORE,{'jogar água':[-14,0,'Toma esse banho!','Tá maluco(a)?!','Errou!'],'cuspir':[-25,0,'*cospe no chão perto de você*','Que nojo! Falta de respeito!','Sai daqui!'],'jogar comida':[-16,0,'Prova essa farofa!','Vai limpar isso!','Nem pegou.'],'esconder chinelo':[-6,0,'Cadê seu chinelo, hein?','Devolve agora!','Tenho outro.']});
+for(const k of['jogar água','cuspir','jogar comida','esconder chinelo'])KIND[k]='give';
+// grupos com relação e consequência
+const meu=()=>st.gr.find(g=>g.m.includes(0)),lim=()=>{st.gr=st.gr||[];st.gr.forEach(g=>g.m=g.m.filter(i=>!A[i].out||i==0&&st.sec));st.gr=st.gr.filter(g=>g.m.length>1)};
+const media=(i,g)=>g.m.filter(j=>j!=i).reduce((t,j)=>t+r(j,i).f,0)/Math.max(1,g.m.length-1),nomes=g=>g.m.map(i=>A[i].n).join(', ');
+const larga=()=>{const g=meu();if(!g)return;g.m.forEach(i=>i&&mais(i,0,-12));g.m=g.m.filter(i=>i);lim()};
+function gm_(){lim();const g=meu(),out=alive().filter(a=>a!=me),b=[];const uma=f=>()=>{if(st.gd==day)return log('Só uma movimentação de grupo por dia.');st.gd=day;f()};
+if(!g){b.push(['➕ Propor um grupo',uma(()=>chooser('Chamar quem?',out,a=>{if(r(a.i,0).f+R(20)<60){mais(a.i,0,-3);return log(`${a.n}: “ainda não confio o bastante”.`)}st.gr.forEach(q=>q.m=q.m.filter(i=>i!=a.i));st.gr.push({m:[0,a.i]});st.solo=0;news(`👥 Você e ${a.n} formaram um grupo.`)}))]);
+st.gr.length&&b.push(['🙋 Pedir para entrar',uma(()=>chooser('Qual grupo?',st.gr.map(q=>({n:nomes(q),q})),({q})=>{if(media(0,q)<50)return log('O grupo não te aceitou.');q.m.push(0);st.solo=0;news('👥 Você entrou em um grupo.')}))])}
+else b.push(['➕ Indicar alguém',uma(()=>chooser('Quem?',out.filter(a=>!g.m.includes(a.i)),a=>{if(media(a.i,g)<50||r(a.i,0).f<50){g.m.forEach(i=>i&&mais(i,0,-4));return news(`🙅 O grupo barrou ${a.n} e não gostou da indicação.`)}st.gr.forEach(q=>q.m=q.m.filter(i=>i!=a.i));g.m.push(a.i);news(`👥 ${a.n} entrou no grupo.`)}))],
+['🗳️ Combinar voto',uma(()=>chooser('Alvo',out.filter(a=>!g.m.includes(a.i)),t=>{const sim=g.m.filter(i=>i&&r(i,0).f+R(30)>55);sim.forEach(i=>plots[i]=t.i);news(`🤫 ${sim.length} de ${g.m.length-1} fecharam voto em ${t.n}.`);if(g.m.some(i=>i&&r(i,t.i).f>r(i,0).f)&&Math.random()<.6){mais(t.i,0,-22);plots[t.i]=0;news(`🕳️ VAZOU! ${t.n} soube que você puxou o voto.`)}}))],
+['🔄 Trocar de grupo',uma(()=>chooser('Ir para qual?',st.gr.filter(q=>q!=g).map(q=>({n:nomes(q),q})),({q})=>{if(media(0,q)<55)return log('Não te quiseram lá, e seu grupo ficou sabendo.',g.m.forEach(i=>i&&mais(i,0,-8)));larga();q.m.push(0);news('🔄 Você trocou de grupo. Teve gente chamando de traição.')}))],
+['🚶 Jogar sozinho(a)',uma(()=>{larga();st.solo=1;me.pop=cl(me.pop+5);news('🚶 Você decidiu jogar sozinho(a).')})]);
+if(!g&&!st.solo)b.push(['🚶 Jogar sozinho(a)',uma(()=>{st.solo=1;me.pop=cl(me.pop+3);news('🚶 Você avisou que joga sozinho(a).')})]);
+modal(`<h3>👥 Grupos</h3>${st.gr.map(q=>`<p>${nomes(q)}</p>`).join('')||'Nenhum grupo ainda.'}`,[...b,['Fechar']])}
+document.querySelectorAll('#tools button').forEach(e=>{if(e.textContent=='👥')e.onclick=()=>!open&&gm_()});
+const situacao=()=>{lim();const g=meu();if(!g){const q=um(st.gr);if(q&&!st.solo&&media(0,q)>60){const a=A[q.m[0]];modal(`${a.n}: “Quer jogar com a gente?” (${nomes(q)})`,[['Entrar',()=>{q.m.push(0);news('👥 Você entrou no grupo.')}],['Jogar sozinho(a)',()=>{mais(a.i,0,-6)}]])}return}
+const i=um(g.m.filter(i=>i));if(r(i,0).f<40){g.m=g.m.filter(j=>j!=i);lim();news(`💔 ${A[i].n} deixou o seu grupo.`)}else if(Math.random()<.5){g.m.forEach(j=>g.m.forEach(k=>j!=k&&mais(j,k,4)));news('🤝 Seu grupo se defendeu em uma conversa e ficou mais unido.')}else{const j=um(g.m.filter(j=>j&&j!=i));if(j!=null){mais(i,j,-12);news(`⚡ ${A[i].n} e ${A[j].n} se desentenderam dentro do grupo.`)}}};
+// IA: guarda mágoa e revida conforme o temperamento
+const revide=()=>{const a=um(alive().filter(a=>a!=me&&!a.human&&!a.job&&!a.act));if(!a)return;const m=mem.filter(m=>m.t===a.i&&m.w!=a.i&&['briga','complo','boato','rival','roubo'].includes(m.k)).at(-1),b=m&&A[m.w];if(!b||b.out||b.f!=a.f||b==me&&st.sec)return;
+const bravo=a.i%3==0,calmo=a.i%3==1;go(a,b.f,Math.round(b.x),Math.round(b.y),'talk',6,()=>{social(a,b,bravo?um(['provocar','jogar água','briga']):calmo?'desculpa':um(['cochicho','provocar']));if(!calmo)plots[a.i]=b.i})};
+// quarto secreto
+const box=document.createElement('div');box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;max-height:45vh;overflow:auto;background:#1b1230;color:#fff;border-radius:12px;padding:10px;z-index:30;display:none';document.body.appendChild(box);let bk='';
+const logU=log;log=(t,...x)=>{if(st.sec?.i==0){(st.feed=st.feed||[]).unshift(t);st.feed.length=Math.min(st.feed.length,40)}logU(t,...x)};
+const painel=()=>{const on=st.sec?.i==0;box.style.display=on&&!open?'block':'none';const k=on?(st.feed||[])[0]+'|'+day:'';if(!on||k==bk)return;bk=k;box.innerHTML=`<b>🕵️ Quarto Secreto · volta no dia ${st.sec.back}</b><br>`;
+[['🍽️ Comer','Fome'],['🥤 Beber','Sede'],['🚿 Banho','Higiene'],['🧺 Lavar roupa','Roupa'],['🎮 Jogar','Diversão'],['🛏️ Descansar','Sono'],['🛋️ Relaxar','Conforto']].forEach(([t,n])=>btn(box,t,()=>{me.need[n]=100;me.need.Bexiga=100;bk=''}));
+btn(box,'👂 Espiar o que acham de mim',()=>{const a=um(alive()),f=r(a.i,0).f;log(`👂 ${a.n}: “${f>=60?'sinto falta, jogava limpo comigo':f>=40?'não sei se foi justo, mas o jogo segue':'ainda bem que saiu, eu não confiava'}”`);painel()});
+box.insertAdjacentHTML('beforeend',(st.feed||[]).map(t=>`<div>${t}</div>`).join(''))};
+// eliminações espalhadas: final no dia 30
+const elQ=eliminate;eliminate=()=>{if(!wall.length)return;st.falso=1;const N=A.length,n=Math.max(1,N-3),dias=[...Array(n)].map((_,k)=>4*Math.round(2+k*5/Math.max(1,n-1))),precisa=N-dias.filter(d=>d<=day).length;
+if(alive().length>precisa){const antes=alive();elQ();const s=antes.find(a=>a.out);if(s){const bom=s.pop>=50;alive().forEach(a=>{const am=r(a.i,s.i).f>=50;a.pop=cl(a.pop+(am==bom?7:-5))});news(`📊 A saída de ${s.n} mexeu com a torcida de todo mundo.`)}return}
+const falso=!st.falsoFeito&&(day>=16||Math.random()<.5),l=wall.map(i=>A[i]).sort((a,b)=>a.pop-R(30)-b.pop+R(30)),o=l[0];wall=[];leader=guest=angel=monster=-1;
+if(!falso)return news('🙌 Paredão anulado: o público salvou todo mundo!');st.falsoFeito=1;o.out=true;st.sec={i:o.i,back:day+2};rooms();news(`🚪 ${o.n} foi eliminado(a) com o voto do público.`);
+if(o==me){st.extra=2;guest=-1;st.feed=[];bk='';ev(()=>info('<h2>🤫 ERA PAREDÃO FALSO!</h2>Você está no Quarto Secreto por 2 dias. Espie a casa e volte com tudo.'))}};
+PLAN[2]=PLAN[2].map(([t,f])=>t==1230?[t,()=>{if(alive().length>3){sofa();formWall()}}]:[t,f]);
+PLAN[3]=PLAN[3].map(([t,f])=>t==1230?[t,()=>{if(st.vaga>=0&&wall.includes(st.vaga)){wall=wall.filter(i=>i!=st.vaga);const x=alive().filter(a=>a.i!=st.vaga&&!wall.includes(a.i));wall.length<2&&x.length&&wall.push(um(x).i)}sofa();eliminate()}]:[t,f]);
+const ndU=newDay;newDay=()=>{if(st.sec)me.xray=true;alive().forEach(acorda);manut=0;ndU();
+if(st.final)st.final=Math.max(st.final,29+(st.extra||0));
+if(st.sec&&day>=st.sec.back){const o=A[st.sec.i];o.out=false;Object.assign(o,{f:0,x:8,y:5});acorda(o);st.sec=null;rooms();news(`🔥 ${o.n} VOLTOU! Era Paredão Falso!`);o.pop=cl(o.pop+10)}};
+// guarda-roupa só troca roupa; o personagem é criado no começo
+const wr=wardrobe;wardrobe=()=>{wr();const n=$('nm');if(!n)return;n.style.display='none';[...$('w').children].forEach(e=>{if(/pele|cabelo|corpo|gênero|penteado|sexo|acess/i.test(e.textContent))e.style.display='none'})};
+const tkU=tick;tick=dt=>{
+if(!st.made){st.made=1;day==1&&ev(()=>{wr();$('mc').insertAdjacentHTML('afterbegin','<b>Crie seu personagem</b>')})}
+// bloqueia as escolhas antigas antes de rodá-las
+const L=leader+':'+outs.length,nL=leader>=0&&st.pL!==L,nA=angel>=0&&st.pA!==angel+':'+outs.length;st.vl=L;st.va=day;st.lL=leader;st.lA=angel;
+tkU(dt);if(!open){if(nL){st.pL=L;escolher(A[leader],'Líder')}else if(nA){st.pA=angel+':'+outs.length;escolher(A[angel],'Anjo')}}
+const gm=dt*4*speed;alive().forEach(a=>{if(deita(a))a.need.Conforto=cl(a.need.Conforto+gm*.35);else if(a.obj&&!a.act&&!a.path.length&&'BL'.includes(at(a.f,...a.obj)))acorda(a)});
+if(manut>0){manut=Math.min(manut,120);alive().filter(a=>a.f==2).forEach(a=>{acorda(a);Object.assign(a,{f:0,x:4+a.i,y:5})})}
+if(min>=1380&&party<=0&&tv!='fone'&&alive().every(a=>a==me?deita(a):deita(a)||!a.job)&&(st.sec||deita(me))&&PLAN[(day-1)%4].every(e=>fired.has(e[0])))min=1439;
+if(st.sec&&min>=1380&&party<=0&&PLAN[(day-1)%4].every(e=>fired.has(e[0])))min=1439;
+if(st.sit!=day&&min>=660&&livre()){st.sit=day;st.ev=abs();st.cn++;day%2?situacao():revide()}
+else if(!open&&Math.random()<gm/240)revide();
+painel()};
 }
 const had=load();ui();menuHome(had);requestAnimationFrame(loop);
 </script></body></html>
