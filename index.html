@@ -355,7 +355,10 @@ const OBJ={F:['Geladeira','#dde',34],C:['Fogão','#999',24],I:['Pia','#9cd',20],
 const STAIR=[[18,6],[14,9],[14,9],[12,9]];
 const NAMES=['Você','Bruna','Caio','Dandara','Edu','Fernanda','Gil','Helô'],COL=['#2bd','#e47','#f92','#7c4','#a6e','#fd3','#e55','#4c9'];
 const SK=['cozinha','carisma','físico','memória','limpeza'];
-let day=1,min=480,speed=1,view=0,follow=0,cam=false,leader=-1,angel=-1,monster=-1,wall=[],veto=-1,party=0,done={},rel={},dirt=[],plots={},queue=[],acts=8,open=false,punishTxt='',punishT=0,tv='';
+const NIGHT_MIN=1620;
+let day=1,min=480,speed=1,view=0,follow=0,cam=false,leader=-1,angel=-1,monster=-1,wall=[],veto=-1,party=0,done={},rel={},dirt=[],plots={},queue=[],acts=8,open=false,punishTxt='',punishT=0,tv='',nightStarted=false;
+const atNight=()=>nightStarted||min>=NIGHT_MIN;
+const dormindo=a=>a.act=='B'||a.act=='L'||!!(a.noBed&&a.act=='s');
 const clock=()=>`${String((min/60|0)%24).padStart(2,'0')}:${String(min%60|0).padStart(2,'0')}`;
 const A=NAMES.map((n,i)=>({n,i,x:6+i%4,y:4+(i/4|0),f:0,path:[],job:null,t:0,act:'',obj:null,say:'',st:0,mood:0,out:false,pop:50,bat:100,coins:50,drunk:0,binged:false,hangover:false,revealed:false,g:'mfmfmfmf'[i]=='f'||[1,3,5,7].includes(i)?'f':'m',top:COL[i],bot:pick(['#2c3e66','#333333','#6b5138']),hs:R(4),skin:pick(['#f1c7a0','#c98d62','#8d5a3b','#5e3a26']),hair:pick(['#210','#630','#111','#c93','#a32']),need:{Fome:80,Sede:80,Sono:90,Bexiga:80,Higiene:80,Diversão:70,Sanidade:100},sk:Object.fromEntries(SK.map(s=>[s,1+R(3)])),xray:false,vip:i<4,pair:-1,nickname:i?'':'',pronouns:i?'ele/dele':'',personality:pick(['Cooperativo','Espirituoso','Estratégico','Apaixonado','Fogo','Cauteloso','Social','Introspectivo']),style:pick(['Neon','Clássico','Despojado','Glam','Esportivo','Alternativo']),bio:'',objective:pick(['Jogar em grupo','Jogar sozinho','Buscar o amor','Entreter o público','Vencer a prova']),memories:[],grudges:{},crush:-1}));
 const me=A[0],alive=()=>A.filter(a=>!a.out),addSanity=(a,n)=>a.need.Sanidade=cl((a.need.Sanidade??100)+n),K=(a,b)=>a<b?a+'-'+b:b+'-'+a,rr=(a,b)=>rel[K(a,b)]||(rel[K(a,b)]={f:20+R(20),r:5+R(15),n:0}),r=(a,b)=>capR(rr(a,b));
@@ -527,7 +530,7 @@ let castT=15,monsterEnd=0,choreT=8,beat=0,emoT=10;
 function chores(dt){if((choreT-=dt*speed)>0)return;choreT=9;let n=pick(alive().filter(a=>a!=me&&!a.human&&!a.talk&&!a.frozen&&!a.job?.chore&&!['B','L','nheco','h'].includes(a.act)));if(!n||min>1300)return;
 const w=dono();if(pratos>2&&w!=me){if(w.job||w.act||w.human)return;n=w;use(n,'I','l')}else if(dirt.length>3)sweep(n);else return;if(n.job){n.job.chore=true;say(n,pratos>2?'Vou lavar essa louça.':'Vou dar uma varrida.')}}
 function castigo(){const m=A[monster];if(!m||m.out)return;beep();news(`🚨 SIRENE DO MONSTRO! ${m.n} tem que cumprir o castigo.`);if(m==me)ev(()=>hunt('Castigo do Monstro 👹','🥚',2,v=>{if(v<1)punish(me,'falhou no castigo do Monstro');else log('👹 Castigo cumprido.');monster=-1}));else{m.chat=40;m.chatAct='castigo';log(`👹 ${m.n} está cumprindo o castigo.`);monsterEnd=40}}
-function extra(dt,gm){if((sayT-=dt)<=0&&sayQ.length){sayT=4.5;speak(...sayQ.shift())}
+function extra(dt,gm){if(nightStarted)return;if((sayT-=dt)<=0&&sayQ.length){sayT=4.5;speak(...sayQ.shift())}
 if(manut>0){manut-=gm;if(manut<=0)news('✅ Área externa liberada.')}else if(tv!='fone'&&party<=0&&Math.random()<gm/1800){manut=200;news('🚧 MANUTENÇÃO! Saiam da área externa.');alive().filter(a=>a.f==2||a.job?.f==2).forEach(a=>Object.assign(a,{f:0,x:4+a.i,y:5,path:[],job:null,act:'',obj:null,talk:null}))}
 if((aiT-=dt)<=0){aiT=75;askAI()}if(party>0&&(beat-=dt)<=0){beat=.5;sfx([90],'sine',.15,.3);setTimeout(()=>sfx([pick([523,587,659,784])],'square',.1,.05),250)}
 if((emoT-=dt*speed)<=0){emoT=11;A.forEach(a=>a.mood-=Math.sign(a.mood)*.5);const n=pick(alive().filter(a=>a!=me&&a.mood<=-1.5&&!a.frozen));n&&react(n,Math.random()<.5?'cry':'rage')}if(monsterEnd>0&&(monsterEnd-=gm)<=0){monster=-1;log('👹 Fim do castigo, fantasia retirada.')}chores(dt);if(monster>=0&&(castT-=dt*speed)<=0){castT=1e9;castigo()}if(tv=='fone'){ringT-=dt;beepT-=dt;if(beepT<=0){beep();beepT=1.2}if(runner&&ringT<30-runner){runner=0;phone=pick(alive().filter(a=>a!=me))}
@@ -535,7 +538,7 @@ if(phone){if(phone.job?.act!='O'&&phone.act!='O')use(phone,'O',0,PH[st.phone]);i
 if((dramaT-=dt*speed)<=0){dramaT=60;drama()}
 if((askT-=dt*speed)<=0){askT=90+R(40);const n=pick(alive().filter(a=>a!=me&&!a.job?.chore&&!['B','L','nheco','fight'].includes(a.act)));n&&!me.out&&!['B','L'].includes(me.act)&&go(n,me.f,Math.round(me.x),Math.round(me.y),'talk',2,()=>ask(n))}}
 let fired=new Set();
-function newDay(){if(!me.xray)punish(me,'não gravou o Raio-X');if(pratos>6)punish(pick(alive()),'deixou a louça acumular');alive().forEach(a=>a.setPop(a.pop+(50-a.pop)*.12));day++;min=480;monster=-1;if((day-1)%4==0){alive().forEach(a=>a.coins+=50);log('💰 Mesada da semana: +50 estalecas para todos.')}punCount=0;allTCN=false;party=0;fired=new Set();done={};dirt.length<30&&dirt.push([0,2+R(5),4],[0,9+R(4),8]);acts=8;for(const k in rel)rel[k].n=0;A.forEach(a=>{const slept=dormindo(a);a.noBed=false;a.hangover=!!a.binged||(a.drunk||0)>=3;a.drunk=0;a.binged=false;a.need.Sono=a.hangover?65:100;if(slept)addSanity(a,12);a.xray=false;a.job=null;a.act='';a.obj=null;a.path=[];a.mood=0});
+function newDay(){if(!me.xray)punish(me,'não gravou o Raio-X');if(pratos>6)punish(pick(alive()),'deixou a louça acumular');alive().forEach(a=>a.setPop(a.pop+(50-a.pop)*.12));day++;min=480;nightStarted=false;monster=-1;if((day-1)%4==0){alive().forEach(a=>a.coins+=50);log('💰 Mesada da semana: +50 estalecas para todos.')}punCount=0;allTCN=false;party=0;fired=new Set();done={};dirt.length<30&&dirt.push([0,2+R(5),4],[0,9+R(4),8]);acts=8;for(const k in rel)rel[k].n=0;A.forEach(a=>{const slept=dormindo(a);a.noBed=false;a.hangover=!!a.binged||(a.drunk||0)>=3;a.drunk=0;a.binged=false;a.need.Sono=a.hangover?65:100;if(slept)addSanity(a,12);a.xray=false;a.job=null;a.act='';a.obj=null;a.path=[];a.mood=0});
 const climate=weatherToday();ev(()=>modal(`<div style="font-size:48px">🌙 ➜ ☀️</div><h2>Dia ${day}</h2><p>${climate.seasonIcon} ${climate.season} · ${climate.icon} ${climate.label} · ${climate.temperature} °C</p>A casa acorda…`,[['Bom dia!',()=>queri()]]))}
 const URG={Fome:'F',Sede:'I',Sono:'B',Bexiga:'W',Higiene:'H',Diversão:'V'};
 function ai(a){if(a.human)return;const low=Object.keys(URG).find(k=>a.need[k]<35);if(low)return use(a,low=='Fome'?pick(['F','C','M']):URG[low]);
@@ -544,22 +547,23 @@ const o=pick(alive().filter(p=>p!=a&&p!=me||p==me&&Math.random()<.3).filter(p=>p
 if(x<.12+(e.f<30?.2:0))social(a,o,'briga');else if(x<.45)social(a,o,pick(['papo','papo','elogio','fofoca','abraço']));else if(x<.57)social(a,o,a.pair>=0&&a.pair!=o.i?'papo':e.r>=60&&a.pair<0&&o.pair<0&&o!=me?'namoro':e.r>40?'beijo':'flerte');
 else if(x<.65&&o!=me){const t=worst(a,alive().filter(p=>p!=a&&p!=o));t&&plot(a,o,t);a.t=20}else if(x<.73&&dirt.length)sweep(a);else use(a,pick(['s','V','T','P','G','J','N','Z','E','U','D','A','Q','Y'].filter(c=>c!='J'||a.i==leader)))}
 function sweep(a){const d=dirt[R(dirt.length)];if(!d)return;go(a,d[0],d[1],d[2],'sweep',20,()=>{const i=dirt.indexOf(d);i>=0&&dirt.splice(i,1);gain(a,'limpeza');a.coins+=5;a==me&&task('varrer')})}
-function tick(dt){const gm=dt*4*speed,climate=weatherToday();min+=gm;punishT-=dt;newsT-=dt;extra(dt,gm);
+function beginNight(){if(nightStarted)return;nightStarted=true;min=NIGHT_MIN;party=0;tv='';ringT=0;beepT=0;phone=null;runner=0;sayQ.length=0;hide();alive().forEach(cancelAction);clearActionQueue();news('🌙 A produção apagou as luzes. Todos estão indo dormir; o dia só começa quando a casa estiver dormindo.');alive().forEach(a=>use(a,'B'))}
+function tick(dt){const gm=dt*4*speed,climate=weatherToday();min=Math.min(NIGHT_MIN,min+gm);punishT-=dt;newsT-=dt;if(!atNight())extra(dt,gm);
 cool-=dt;if(min>=1320)PLAN[(day-1)%4].forEach(e=>e[0]<=min&&fired.add(e[0]));const due=PLAN[(day-1)%4].filter(e=>min>=e[0]&&!fired.has(e[0])).sort((a,b)=>a[0]-b[0]),nx=due.find(e=>e[0]==1230||e[0]==1265)||due[0];if(nx&&min<1320&&(nx[0]==1230||nx[0]==1265||!ocupado())){fired.add(nx[0]);nx[1]();cool=Math.max(cool,15)}
-if(min>=600&&!fired.has('x')){fired.add('x');A.slice(1).forEach(a=>!a.out&&!a.xray&&Math.random()<.1&&punish(a,'esqueceu o Raio-X'))}
-if(Math.random()<gm/2500)pick([surprise,ring])();
-if(secrets.length&&Math.random()<gm/200)reveal();
-if(Math.random()<gm/90&&dirt.length<30){const a=pick(alive());dirt.push([a.f,Math.round(a.x),Math.round(a.y)])}
-const festaAtiva=party>0;party=Math.max(0,party-gm);if(festaAtiva&&party===0&&st.partyDay==day){min=1500;alive().forEach(a=>cancelAction(a));clearActionQueue();news('🌙 A festa terminou. A casa vai dormir.')}
+if(!atNight()&&min>=600&&!fired.has('x')){fired.add('x');A.slice(1).forEach(a=>!a.out&&!a.xray&&Math.random()<.1&&punish(a,'esqueceu o Raio-X'))}
+if(!atNight()&&Math.random()<gm/2500)pick([surprise,ring])();
+if(!atNight()&&secrets.length&&Math.random()<gm/200)reveal();
+if(!atNight()&&Math.random()<gm/90&&dirt.length<30){const a=pick(alive());dirt.push([a.f,Math.round(a.x),Math.round(a.y)])}
+party=Math.max(0,party-gm);if(!nightStarted&&min>=NIGHT_MIN)beginNight();
 for(const a of alive()){const n=a.need,h=gm/120,sl=a.act=='B'||a.act=='L'||a.noBed&&a.act=='s';n.Fome=cl(n.Fome-5*h);n.Sede=cl(n.Sede-(6+(climate.effect=='heat'?3:0))*h);n.Sono=cl(n.Sono+(sl?15:-4.5)*h);n.Bexiga=cl(n.Bexiga-(sl?2:7)*h);n.Higiene=cl(n.Higiene-(4+dirt.length/10)*h);n.Diversão=cl(n.Diversão-4*h);if(n.Conforto!=null&&climate.effect=='cold')n.Conforto=cl(n.Conforto-2*h);if(n.Conforto!=null&&climate.effect=='rain'&&a.f==2)n.Conforto=cl(n.Conforto-1.5*h);
-a.st-=dt*12;if(!sl)a.bat=cl(a.bat-4*h);if(a.bat<=0){punish(a,'ficou sem microfone');a.bat=30}a.frozen=a.chat>0||!a.talk&&A.some(x=>x.talk==a);if(a.frozen){a.chat-=gm;continue}a.t-=gm;if(min>=1500&&('BL'.includes(a.act)||a.noBed&&a.act=='s'))a.t=600;
+a.st-=dt*12;if(!sl)a.bat=cl(a.bat-4*h);if(a.bat<=0){punish(a,'ficou sem microfone');a.bat=30}a.frozen=a.chat>0||!a.talk&&A.some(x=>x.talk==a);if(a.frozen){a.chat-=gm;continue}a.t-=gm;if(min>=NIGHT_MIN&&('BL'.includes(a.act)||a.noBed&&a.act=='s'))a.t=600;
 if(a!=me&&!sl){if(a.bat<8){a.bat=100;log('🔋 '+a.n+' trocou a bateria.')}else if(a.bat<35&&a.job?.act!='K'&&a.act!='K')use(a,'K')}else if(a==me&&a.bat<25&&!a.warn){a.warn=true;log('⚠️ Microfone fraco! Clique na cadeira do confessionário.')}if(a.bat>50)a.warn=false;
-if((min>=1500||st.partyDay==day&&party<=0)&&!sl&&!(a.noBed&&a.job?.act=='s')&&party<=0&&!(a!=me&&a.bat<35)&&a.job?.act!='B'&&a.job?.act!='L'&&!aoVivo()){use(a,'B')}
+if(min>=NIGHT_MIN&&!sl&&!(a.noBed&&a.job?.act=='s')&&a.job?.act!='B'&&a.job?.act!='L'){use(a,'B')}
 if(a.path.length){const[x,y]=a.path[0],s=dt*4.5*speed,dx=x-a.x,dy=y-a.y,d=Math.hypot(dx,dy);if(d<=s){a.x=x;a.y=y;a.path.shift()}else{a.x+=dx/d*s;a.y+=dy/d*s}}
 else if(a.job){const j=a.job;if(a.stairs){a.f=j.f;[a.x,a.y]=STAIR[a.f];if(a==me){cam=false;follow=0;view=a.f}route(a)}else{a.job=null;a.act=j.act;a.t=j.dur;a.cb=j.cb;a.obj=at(j.f,j.x,j.y)=='.'?null:[j.x,j.y]}}
 else if(a.act&&a.t<=0){const f=a.cb;a.act='';a.obj=null;a.cb=null;f&&f()}
-else if(!a.act&&min<1500&&!aoVivo()&&party<=0&&Math.random()<gm/(a==me?60:18))a==me?(Object.keys(URG).some(k=>n[k]<15)&&ai(a)):ai(a)}
-if(min>=1500){if(PLAN[(day-1)%4].some(e=>!fired.has(e[0]))||tv=='fone'||party>0||aoVivo()||!alive().every(dormindo))min=1500;else newDay()}}
+else if(!a.act&&min<NIGHT_MIN&&!aoVivo()&&party<=0&&Math.random()<gm/(a==me?60:18))a==me?(Object.keys(URG).some(k=>n[k]<15)&&ai(a)):ai(a)}
+if(nightStarted&&alive().every(dormindo))newDay()}
 const P=(x,y)=>[(x-y)*26,(x+y)*13];let ox=0,oy=0,T=0;
 function poly(c,pts){X.fillStyle=c;X.beginPath();pts.forEach((p,i)=>X[i?'lineTo':'moveTo'](p[0],p[1]));X.fill()}
 function oval(c,x,y,w,h,g){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()}
@@ -743,7 +747,7 @@ const esc=t=>String(t).replace(/[<>&"]/g,'').slice(0,160);
 function post(t){const d=$('tw');d.insertAdjacentHTML('afterbegin',`<p><b style="color:#6bf">${pick(HANDLES)}</b> ${t}<br><small>❤️ ${R(9000)} · 🔁 ${R(900)} · Dia ${day}</small></p>`);while(d.children.length>30)d.lastChild.remove()}
 function page(html,list){const h=$('home');h.style.display='flex';const d=h.firstElementChild;d.innerHTML='<h1>👁️ CASA VIGIADA</h1>'+html;list.forEach(([t,fn])=>btn(d,t,fn))}
 function resume(){$('home').style.display='none';open=false;noSave=false;askAI()}
-function menuHome(had=true){open=true;page('<p>O reality é seu. O público decide.</p>',[[had?'▶ Continuar':'▶ Jogar',resume],['✨ Novo jogo',reset],['⚙️ Configurações',()=>config(had)],['❓ Como jogar',()=>page('<p>Clique no chão para andar e em objetos ou pessoas para interagir.<br>Arraste para girar a câmera.<br>Confira estação, temperatura e previsão na barra superior: calor aumenta a sede; frio e chuva reduzem o conforto.</p>',[['Voltar',()=>menuHome(had)]])],['⏻ Sair',()=>{save();page('<p>Progresso salvo. Pode fechar a aba.</p>',[['Voltar',()=>menuHome(had)]])}]])}
+function menuHome(had=true){open=true;page('<p>O reality é seu. O público decide.</p>',[[had?'▶ Continuar':'▶ Jogar',resume],['✨ Novo jogo',reset],['⚙️ Configurações',()=>config(had)],['❓ Como jogar',()=>page('<p>Clique no chão para andar e em objetos ou pessoas para interagir.<br>Arraste para girar a câmera.<br>Confira estação, temperatura e previsão na barra superior: calor aumenta a sede; frio e chuva reduzem o conforto.<br>Às 03:00, a produção apaga as luzes, cancela as ações e manda todos dormir. O novo dia só começa quando todos estiverem dormindo.</p>',[['Voltar',()=>menuHome(had)]])],['⏻ Sair',()=>{save();page('<p>Progresso salvo. Pode fechar a aba.</p>',[['Voltar',()=>menuHome(had)]])}]])}
 function config(had){const t=(k,l)=>[`${l}: ${cfg[k]?'ligado':'desligado'}`,()=>{cfg[k]=!cfg[k];if(k=='snd')setSound(cfg.snd);else try{localStorage.setItem('casa-cfg',JSON.stringify(cfg))}catch(e){}config(had)}];page('<p>Configurações</p>',[t('snd','🔊 Som'),t('bad','🤬 Palavrões'),t('ai','🤖 Falas com IA'),['Voltar',()=>menuHome(had)]])}
 const st={votes:[],tent:0,don:{},won:[],imm:[],falso:0,back:-1,branco:0,queri:0,open:false,quit:0,climateSeed:Math.floor(Math.random()*1e6)};
 const WEATHER={
@@ -884,7 +888,7 @@ net.slots=slots;net.host=true;net.owner=net.id;net.hostId=net.id;net.k=null;net.
 for(const a of A)a.human=false;for(const[id,k]of Object.entries(slots))if(id!==net.id){A[k].human=true;if(!recovered){const p=peers.find(p=>p.id===id);p&&setLook(A[k],p.p||{})}}
 if(recovered&&net.lastState)applyOnlineState(net.lastState,true);
 trackPeer();news(recovered?`👑 ${me.nickname||me.n} assumiu como anfitrião. A partida continua.`:`⚠️ ${me.nickname||me.n} assumiu como anfitrião; o estado anterior não chegou a ser sincronizado e esta partida usa o estado local.`);send()}
-function doCmd(a,c){if(a.out)return;const b=A[num(c.to,7)],f=num(c.f,3),x=num(c.x,15),y=num(c.y,11);run=true;
+function doCmd(a,c){if(a.out||atNight()&&c.t!='speed')return;const b=A[num(c.to,7)],f=num(c.f,3),x=num(c.x,15),y=num(c.y,11);run=true;
 if(c.t=='go')go(a,f,x,y,'',1,null);
 if(c.t=='use'&&OBJ[c.ch])use(a,c.ch,c.ch=='K'&&c.extra=='psych'?'psych':c.ch=='K'?0:undefined,c.o?{f,x,y}:undefined);
 if(c.t=='soc'&&b!=a&&!b.out)social(a,b,clean(c.k,12));
@@ -918,7 +922,7 @@ if(previous){
 let notified=false;
 if(current.day>previous.day){onlineNotice('DIA ENCERRADO',`O dia ${previous.day} terminou. Agora é dia ${current.day}.`);notified=true}
 if(current.party>0&&previous.party<=0){onlineNotice('FESTA DA CASA',current.newsTxt||'A festa começou! Confira a área externa.');notified=true}
-if(current.party<=0&&previous.party>0){onlineNotice('FIM DE FESTA','A festa terminou. Um novo dia de jogo está começando.');notified=true}
+if(current.party<=0&&previous.party>0){onlineNotice('FIM DE FESTA','A festa terminou. A casa vai dormir às 03:00.');notified=true}
 if(current.day===previous.day&&previous.min<1230&&current.min>=1230){onlineNotice('AO VIVO','A casa está ao vivo. Acompanhe a votação e os acontecimentos!');notified=true}
 if(current.marketDay&&current.marketDay!==previous.marketDay){onlineNotice('COMPRAS DA CASA','O mercado abriu. Acompanhe as contribuições e o estoque dos grupos.');notified=true}
 if(!notified&&current.newsTxt&&current.newsTxt!==previous.newsTxt&&w.newsT>0)onlineNotice('EVENTO DA CASA',current.newsTxt);
@@ -1170,10 +1174,10 @@ floors.forEach(F=>F.children.forEach(g=>{const c=g.userData.c,v=FUN[c];if(!v)ret
 const c9=click;click=(f,o,px,py)=>{const v=FUN[o.c];if(!v||f==3&&!suite(me))return c9(f,o,px,py);go(me,f,o.x,o.y,v[1],20,()=>{if(o.c=='w')me.need.Sede=cl(me.need.Sede+50);else{me.need.Diversão=cl(me.need.Diversão+35);shuffle(alive().filter(a=>a!=me&&!a.job)).slice(0,2).forEach(a=>{go(a,f,o.x,o.y,v[1],20,null);r(0,a.i).f=cl(r(0,a.i).f+3)})}log(`${v[0]} 🎉`)})};
 const pk=(a,b)=>Math.min(a,b)+'-'+Math.max(a,b);
 // uma cama por pessoa e nada de dormir cedo
-const useB=use;use=(a,ch,ex,o)=>{if(ch=='B'&&!suite(a)&&!a.noBed){if(a!=me&&min<1500&&!(st.partyDay==day&&party<=0)&&min>=480)return;const l=bedList(),tk=b=>alive().some(c=>c!=a&&(c.job&&c.job.f==1&&c.job.x==b.x&&c.job.y==b.y||c.obj&&c.f==1&&c.obj[0]==b.x&&c.obj[1]==b.y));o=[l[a.bed],...l].find(b=>b&&!tk(b));if(!o){a.noBed=true;return useB(a,'s')}}
+const useB=use;use=(a,ch,ex,o)=>{if(ch=='B'&&!suite(a)&&!a.noBed){if(a!=me&&min<NIGHT_MIN&&min>=480)return;const l=bedList(),tk=b=>alive().some(c=>c!=a&&(c.job&&c.job.f==1&&c.job.x==b.x&&c.job.y==b.y||c.obj&&c.f==1&&c.obj[0]==b.x&&c.obj[1]==b.y));o=[l[a.bed],...l].find(b=>b&&!tk(b));if(!o){a.noBed=true;return useB(a,'B')}}
 if('FCM'.includes(ch)&&pratos>=8){a==me&&log('🍽️ Sem prato limpo! Lavando a louça antes.');return useB(a,'I','l')}useB(a,ch,ex,o)};
 // louça: o responsável do dia vai mesmo
-const chQ=chores;chores=dt=>{const w=dono();if(pratos>2&&w&&w!=me&&!w.human&&!w.job?.chore&&!['B','L'].includes(w.act)&&min<1500&&!aoVivo()){w.talk=null;w.chat=0;w.act='';w.job=null;use(w,'I','l');if(w.job){w.job.chore=true;say(w,'Minha vez na louça.')}}chQ(dt)};
+const chQ=chores;chores=dt=>{const w=dono();if(pratos>2&&w&&w!=me&&!w.human&&!w.job?.chore&&!['B','L'].includes(w.act)&&min<NIGHT_MIN&&!aoVivo()){w.talk=null;w.chat=0;w.act='';w.job=null;use(w,'I','l');if(w.job){w.job.chore=true;say(w,'Minha vez na louça.')}}chQ(dt)};
 // fedor na pia
 const stink=[];floors.forEach((F,f)=>F.children.forEach(g=>{if(g.userData.c=='I')for(let i=0;i<3;i++){const m=ball(g,.09,'#8c3',(i-1)*.22,1.2,0);stink.push([m,i])}}));
 const rdP=rd.render.bind(rd);rd.render=(sc,cm)=>{const t=performance.now()/900;stink.forEach(([m,i])=>{m.visible=pratos>=5;m.position.y=1+(t+i*.33)%1;m.userData.c='I'});rdP(sc,cm)};
@@ -1200,10 +1204,10 @@ floors.forEach(F=>F.children.forEach(g=>{const c=g.userData.c;if(c!='q'&&c!='j')
 const useC=use;use=(a,ch,ex,o)=>{if(ch!='q'&&ch!='j')return useC(a,ch,ex,o);o=o||find(ch,a);o&&go(a,o.f,o.x,o.y,'laugh',30,()=>{a.need.Conforto=cl(a.need.Conforto+45);a.need.Diversão=cl(a.need.Diversão+10)})};
 // ADMIN com senha
 btn($('tools'),'🛠️',()=>{const k='cv_admin';let p=null;try{p=localStorage.getItem(k)}catch(e){}
-const menu=()=>modal('<h3>🛠️ Admin</h3>',[['⏩ +2 horas',()=>{min=Math.min(1439,min+120)}],['💚 Encher necessidades',()=>{alive().forEach(a=>{for(const n in a.need)a.need[n]=100;a.bat=100});menu()}],['💰 +500 estalecas',()=>{me.coins+=500;menu()}],['🍚 Encher despensa',()=>{food.tct+=50;food.tcn+=50;menu()}],['☎️ Tocar Big Fone',()=>{st.ringDay=0;cool=0;const m=min;min=700;ring();min=m}],['🎁 Poder Surpresa',leilao],['Fechar']]);
+const menu=()=>modal('<h3>🛠️ Admin</h3>',[['⏩ +2 horas',()=>{min=Math.min(NIGHT_MIN-1,min+120)}],['💚 Encher necessidades',()=>{alive().forEach(a=>{for(const n in a.need)a.need[n]=100;a.bat=100});menu()}],['💰 +500 estalecas',()=>{me.coins+=500;menu()}],['🍚 Encher despensa',()=>{food.tct+=50;food.tcn+=50;menu()}],['☎️ Tocar Big Fone',()=>{st.ringDay=0;cool=0;const m=min;min=700;ring();min=m}],['🎁 Poder Surpresa',leilao],['Fechar']]);
 modal(`<h3>🛠️ ${p?'Senha do admin':'Crie uma senha de admin'}</h3><input id="pw" type="password">`,[['Entrar',()=>{const v=$('pw').value;if(!v)return;if(!p){try{localStorage.setItem(k,v)}catch(e){}p=v}v==p?menu():log('Senha incorreta.')}],['Voltar']])});
 let last=performance.now(),acc=0;
-function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;if(net){if(net.host){if(net.started&&speed&&!st.finalResult)tick(dt)}else if(net.started&&!open&&!st.finalResult)tick(dt)}else if(!open&&speed&&!st.finalResult)tick(dt);draw();acc+=dt;if(acc>.4){acc=0;ui()}requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;if(!open&&speed&&!st.finalResult&&(!net||net.started))tick(dt);draw();acc+=dt;if(acc>.4){acc=0;ui()}requestAnimationFrame(loop)}
 // ===== ATUALIZAÇÃO: correções e novidades
 {const um=l=>l[R(l.length)],outros=()=>alive().filter(a=>a!=me),rel_=(i,j,v)=>{const e=r(i,j);e.f=cl(e.f+v)};
 MAP.forEach(f=>f.forEach((row,y)=>{f[y]=typeof row=='string'?row.replace(/[DA]/g,'.'):row.map(c=>c=='D'||c=='A'?'.':c)}));rooms();
@@ -1211,20 +1215,20 @@ MAP.forEach(f=>f.forEach((row,y)=>{f[y]=typeof row=='string'?row.replace(/[DA]/g
 const use0=use;use=(a,ch,extra,at_)=>{const g=a.vip?'tct':'tcn';
  if('FCM'.includes(ch)){if(pratos>=12){a==me&&log('🤢 Não há prato limpo. Lave a louça na pia.');return a==me?0:use0(a,'I','l')}
   if(food[g]<2){food[g]+=2*alive().filter(p=>p.vip==a.vip).length;if(st['cb'+g]!=day){st['cb'+g]=day;news('🍚 Cesta básica liberada: ninguém fica sem comer.')}}}
- if((ch=='B'||ch=='L')&&a!=me&&((min<1500&&!(st.partyDay==day&&party<=0))||party>0||(day-1)%4==0&&!fired.has(1200)&&!st.final)){a.need.Sono=Math.max(a.need.Sono,70);return}
- if(ch=='B'&&!suite(a)){const oc=alive().filter(p=>p!=a).map(p=>p.act=='B'?p.x+','+p.y:p.job?.act=='B'?p.job.x+','+p.job.y:''),livre=bedList().find(b=>!oc.includes(b.x+','+b.y));if(livre)at_=livre;else{a.noBed=true;ch='s'}}
+ if((ch=='B'||ch=='L')&&a!=me&&min<NIGHT_MIN){a.need.Sono=Math.max(a.need.Sono,70);return}
+ if(ch=='B'&&!suite(a)){const oc=alive().filter(p=>p!=a).map(p=>p.act=='B'?p.x+','+p.y:p.job?.act=='B'?p.job.x+','+p.job.y:''),livre=bedList().find(b=>!oc.includes(b.x+','+b.y));if(livre)at_=livre;else a.noBed=true}
  return use0(a,ch,extra,at_)};
 const tick0=tick;let t_=0,fedor;tick=dt=>{ st.fdtrue=st.fdfalse=day;if(st.final)PLAN[(day-1)%4].forEach(e=>fired.add(e[0]));tick0(dt);
  if((t_+=dt*speed)<4)return;t_=0;const livres=outros().filter(a=>!a.job&&!a.act&&!a.frozen&&!a.human);
  if(pratos>3&&livres[0]&&min<1320)use(livres.shift(),'I','l');
  if(livres[0]&&min<1260&&party<=0&&Math.random()<.5){const ch=um(['P','Z','N','p']);use(um(livres),ch)}
  allies.forEach(i=>{if(r(0,i).f<30){allies.delete(i);log(`💔 ${A[i].n} deixou de ser seu aliado.`)}});
- if(!open&&!st.final){if(leader>=0&&st.vl!=leader+':'+outs.length){st.vl=leader+':'+outs.length;vips(A[leader],'Líder')}
+ if(!open&&!st.final&&!atNight()){if(leader>=0&&st.vl!=leader+':'+outs.length){st.vl=leader+':'+outs.length;vips(A[leader],'Líder')}
   else if(angel>=0&&st.va!=day){st.va=day;vips(A[angel],'Anjo')}
   else if(day%2==0&&min>900&&st.bf!=day){st.bf=day;ring()}
   else if(day%3==0&&min>1000&&st.ps!=day){st.ps=day;leilao()}
   else if(alive().length==4&&st.vaga==null&&min>600){st.vaga=-1;contest('Prova da Vaga na Final',[],w=>{st.vaga=w.i;news(`🎟️ ${w.n} garantiu vaga na final!`)})}}
- if(st.final&&day>st.final&&min>=1200&&!st.fim_&&!open){st.fim_=1;fest();info(`<h2>🎞️ Retrospectiva dos finalistas</h2>${alive().map(a=>`<p><b>${a.n}</b>: ${mem.filter(m=>m.w==a.i).length} momentos marcantes, popularidade ${a.pop|0}</p>`).join('')}`);ev(()=>modal('🎉 A festa da final terminou. Hora do resultado!',[['Ver o campeão',()=>fim0()]]))}
+ if(st.final&&day>st.final&&min>=1200&&!st.fim_&&!open&&!atNight()){st.fim_=1;fest();info(`<h2>🎞️ Retrospectiva dos finalistas</h2>${alive().map(a=>`<p><b>${a.n}</b>: ${mem.filter(m=>m.w==a.i).length} momentos marcantes, popularidade ${a.pop|0}</p>`).join('')}`);ev(()=>modal('🎉 A festa da final terminou. Hora do resultado!',[['Ver o campeão',()=>fim0()]]))}
  pia()};
 function pia(){if(!fedor){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.font='48px serif';g.fillText('🤢',6,50);fedor=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));scene.add(fedor)}
  let o;MAP.forEach((m,f)=>m.forEach((row,y)=>[...row].forEach((c,x)=>{if(c=='I'&&!o)o={f,x,y}})));const a=o&&alive().find(p=>p.f==o.f&&!p.obj&&dolls[p.i]);fedor.visible=pratos>=6&&!!a;if(a){const q=dolls[a.i].g.position;fedor.position.set(q.x+o.x-a.x,q.y+2+Math.sin(Date.now()/300)*.2,q.z+o.y-a.y)}}
@@ -1267,9 +1271,9 @@ setInterval(()=>{const a=um(alive());if(!open&&speed&&$('tw'))$('tw').insertAdja
 const foto=a=>fotos[a.i+'|'+a.acc]||(fotos[a.i+'|'+a.acc]=face(a,44));
 const ui0=ui;ui=()=>{ui0();const sala=['Térreo','Quartos','Área externa','Quarto do Líder'];
  $('rel').innerHTML=`<b>Relacionamentos</b> · ações: ${acts}<br><small>Toque na foto para encontrar a pessoa</small>`+alive().filter(a=>a!=me).map(a=>{const e=r(0,a.i),sentimento=e.f>=70?'Afinidade forte':e.f<=25?'Repúdio':e.f<45?'Relação fria':'Relação neutra';return`<div data-i="${a.i}" style="display:flex;gap:6px;align-items:center;cursor:pointer;margin:3px 0">${foto(a)}<span>${a.pair==0?'💞':''}${allies.has(a.i)?'🛡️':''}${rivals.has(a.i)?'⚔️':''}${humor(a)} <b style="color:${a.top}">${a.nickname||a.n}</b> <small>${a.personality||''} · 📍 ${sala[a.f]||''}</small><br><small>${sentimento}</small> 🤝${bar(e.f,'#6d5')} ❤️${bar(e.r,'#f59')}</span></div>`}).join('')};
-$('rel').onpointerdown=ev_=>{const d=ev_.target.closest('[data-i]');if(!d||open)return;const a=A[d.dataset.i];hide();cam=true;follow=a.i;view=a.f;log(`📍 ${a.n} encontrado(a).`);setTimeout(()=>{if(!open)menu(a,cv.clientWidth/2,cv.clientHeight/2)},350)};
+$('rel').onpointerdown=ev_=>{const d=ev_.target.closest('[data-i]');if(!d||open||atNight())return;const a=A[d.dataset.i];hide();cam=true;follow=a.i;view=a.f;log(`📍 ${a.n} encontrado(a).`);setTimeout(()=>{if(!open&&!atNight())menu(a,cv.clientWidth/2,cv.clientHeight/2)},350)};
 // IA: cada participante decide conforme relações, grupos e paredão
-let t_=0;const tick1=tick;tick=dt=>{tick1(dt);if(guest_()||(t_+=dt*speed)<3||open||party>0||min>=1500)return;t_=0;
+let t_=0;const tick1=tick;tick=dt=>{tick1(dt);if(guest_()||(t_+=dt*speed)<3||open||party>0||min>=NIGHT_MIN)return;t_=0;
  const l=alive().filter(a=>a!=me&&!a.human&&!a.job&&!a.act&&!a.frozen&&a.bat>35&&Math.min(a.need.Fome,a.need.Sede,a.need.Bexiga)>35);if(!l.length)return;
  const a=um(l),o=alive().filter(b=>b!=a&&!b.frozen&&b.act!='B'&&b.act!='L');if(!o.length)return;const s=o.slice().sort((x,y)=>r(a.i,y.i).f-r(a.i,x.i).f),amigo=s[0],rival=s.at(-1),crush=o.slice().sort((x,y)=>r(a.i,y.i).r-r(a.i,x.i).r)[0],par=o.find(b=>b.i==a.pair),x=Math.random();
  const grudges=o.filter(b=>a.grudges?.[b.i]>1).sort((b,c)=>(a.grudges[c.i]||0)-(a.grudges[b.i]||0)),rancor=grudges[0],calor=a.personality=='Fogo'||a.personality=='Apaixonado',estrategico=a.personality=='Estratégico'||a.personality=='Cauteloso';
@@ -1292,7 +1296,7 @@ if(w!=me){const l=o.slice().sort((a,b)=>r(w.i,b.i).f-r(w.i,a.i).f);l.slice(0,tct
 const feito=[],passo=()=>{const l=o.filter(a=>!feito.includes(a));if(feito.length>=tctCount){alive().filter(a=>a!=w&&!feito.includes(a)).forEach(t=>por(t,false));news(`🟢 ${cargo} ${w.n} escolheu ${tctCount} pessoas. Todas as demais estão no Tá com Nada.`);return}
 l.length&&chooser(`${cargo}: escolha ${feito.length+1}º nome para o Tá com Tudo (${feito.length}/${tctCount})`,l,t=>{feito.push(t);por(t,true);passo()})};passo()}
 // ninguém fica preso deitado
-const deita=a=>a.act=='B'||a.act=='L',dormindo=a=>deita(a)||!!(a.noBed&&a.act=='s');
+const deita=a=>a.act=='B'||a.act=='L';
 const acorda=a=>{a.act='';a.obj=null;a.job=null;a.path=[];const d=dolls[a.i];d&&d.body3.rotation.set(0,0,0)};
 const goU=go;go=(a,f,x,y,act,dur,cb)=>{if(st.sec&&f==3&&a!=me)return;if(deita(a)||a.obj)acorda(a);goU(a,f,x,y,act,dur,cb)};
 const socU=social;social=(a,b,k)=>{if(a!=me&&(deita(a)||deita(b)))return;socU(a,b,k)};
@@ -1351,14 +1355,12 @@ if(!st.made){st.made=1;day==1&&ev(()=>{if(net)net.editingLook=true;wr();$('mc').
 // bloqueia as escolhas antigas antes de rodá-las
 const L=leader+':'+outs.length,nL=leader>=0&&st.pL!==L,nA=angel>=0&&st.pA!==angel+':'+outs.length;st.vl=L;st.va=day;st.lL=leader;st.lA=angel;
 tkU(dt);
-if(!open){if(nL){st.pL=L;escolher(A[leader],'Líder')}else if(nA){st.pA=angel+':'+outs.length;escolher(A[angel],'Anjo')}}
+if(!open&&!atNight()){if(nL){st.pL=L;escolher(A[leader],'Líder')}else if(nA){st.pA=angel+':'+outs.length;escolher(A[angel],'Anjo')}}
 const gm=dt*4*speed;alive().forEach(a=>{if(deita(a))a.need.Conforto=cl(a.need.Conforto+gm*.35);else if(a.obj&&!a.act&&!a.path.length&&'BL'.includes(at(a.f,...a.obj)))acorda(a)});
-if(manut>0){manut=Math.min(manut,120);alive().filter(a=>a.f==2).forEach(a=>{acorda(a);Object.assign(a,{f:0,x:4+a.i,y:5})})}
-if(min>=1500&&party<=0&&tv!='fone'&&alive().every(dormindo)&&(st.sec||dormindo(me))&&PLAN[(day-1)%4].every(e=>fired.has(e[0])))min=1500;
-if(st.sec&&min>=1500&&party<=0&&PLAN[(day-1)%4].every(e=>fired.has(e[0])))min=1500;
-if(st.sit!=day&&min>=660&&livre()){st.sit=day;st.ev=abs();st.cn++;day%2?situacao():revide()}
+if(manut>0&&!atNight()){manut=Math.min(manut,120);alive().filter(a=>a.f==2).forEach(a=>{acorda(a);Object.assign(a,{f:0,x:4+a.i,y:5})})}
+if(!atNight()&&st.sit!=day&&min>=660&&livre()){st.sit=day;st.ev=abs();st.cn++;day%2?situacao():revide()}
 else if(!open&&min>=480&&min<1320&&Math.random()<gm/240)revide();
-checkSanity();if(me.out)quitB.style.display='none';painel()};
+if(!atNight())checkSanity();if(me.out)quitB.style.display='none';painel()};
 }
 const HUD_TASKS=[
 {key:'cozinhar',icon:'🍳',title:'Cozinhar',description:'Prepare uma refeição para recuperar suas energias.'},
@@ -1410,5 +1412,10 @@ openSidePanel('achievements-panel');
 }));
 document.querySelectorAll('#side-tabs [data-panel]').forEach(tab=>tab.addEventListener('click',()=>{if(window.matchMedia('(max-width:899px)').matches)document.body.classList.add('drawer-open')}));
 const uiHud=ui;ui=()=>{uiHud();if(currentHudPanel)renderHudPanel(currentHudPanel)};
+const clickBeforeNight=click;click=(...args)=>{if(atNight())return;clickBeforeNight(...args)};
+const goBeforeNight=go;go=(a,f,x,y,act,dur,cb)=>{if(atNight()&&!['B','L'].includes(act))return;goBeforeNight(a,f,x,y,act,dur,cb)};
+const useBeforeNight=use;use=(a,ch,...args)=>{if(atNight()&&!['B','L'].includes(ch))return;useBeforeNight(a,ch,...args)};
+const socialBeforeNight=social;social=(...args)=>{if(atNight())return;socialBeforeNight(...args)};
+const drinkBeforeNight=drink;drink=a=>{if(atNight())return false;return drinkBeforeNight(a)};
 const had=load();ui();menuHome(had);requestAnimationFrame(loop);
 </script></body></html>
