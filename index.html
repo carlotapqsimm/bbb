@@ -1211,7 +1211,7 @@ const use0=use;use=(a,ch,extra,at_)=>{const g=a.vip?'tct':'tcn';
  if('FCM'.includes(ch)){if(pratos>=12){a==me&&log('🤢 Não há prato limpo. Lave a louça na pia.');return a==me?0:use0(a,'I','l')}
   if(food[g]<2){food[g]+=2*alive().filter(p=>p.vip==a.vip).length;if(st['cb'+g]!=day){st['cb'+g]=day;news('🍚 Cesta básica liberada: ninguém fica sem comer.')}}}
  if((ch=='B'||ch=='L')&&a!=me&&((min<1500&&!(st.partyDay==day&&party<=0))||party>0||(day-1)%4==0&&!fired.has(1200)&&!st.final)){a.need.Sono=Math.max(a.need.Sono,70);return}
- if(ch=='B'&&!suite(a)){const oc=alive().filter(p=>p!=a).map(p=>p.act=='B'?p.x+','+p.y:p.job?.act=='B'?p.job.x+','+p.job.y:''),livre=bedList().find(b=>!oc.includes(b.x+','+b.y));if(livre)at_=livre;else ch='s'}
+ if(ch=='B'&&!suite(a)){const oc=alive().filter(p=>p!=a).map(p=>p.act=='B'?p.x+','+p.y:p.job?.act=='B'?p.job.x+','+p.job.y:''),livre=bedList().find(b=>!oc.includes(b.x+','+b.y));if(livre)at_=livre;else{a.noBed=true;ch='s'}}
  return use0(a,ch,extra,at_)};
 const tick0=tick;let t_=0,fedor;tick=dt=>{ st.fdtrue=st.fdfalse=day;if(st.final)PLAN[(day-1)%4].forEach(e=>fired.add(e[0]));tick0(dt);
  if((t_+=dt*speed)<4)return;t_=0;const livres=outros().filter(a=>!a.job&&!a.act&&!a.frozen&&!a.human);
