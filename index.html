@@ -122,6 +122,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 #action-queue{bottom:52px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 #action-queue button{margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;background:#1d2237eb!important;border-radius:8px!important;box-shadow:0 5px 16px #0007}
 #app>.g{padding:8px 8px 8px 0}
+#app>.g:has(.dashboard-pane.active){grid-template-rows:minmax(0,1fr)}
+#app>.g:has(.dashboard-pane.active) #side-tabs{display:none}
 #side-tabs{padding:3px;background:#11152a;border:1px solid #ffffff10;border-radius:12px}
 #side-tabs button{height:32px;border-radius:8px!important}
 .side-pane{border:1px solid #ffffff10;background:linear-gradient(145deg,#1a1e35ee,#13172aee)}
@@ -220,6 +222,43 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 .creator-section h3{margin:0 0 7px;color:#dce0f1;font-size:12px}
 .creator-options{display:flex;flex-wrap:wrap;gap:4px}
 .creator-options button{margin:0;padding:6px 9px!important;font-size:11px}
+.creator-section:has(#pstyle){order:1;border-color:#e947a044;background:linear-gradient(120deg,#df3b8b12,#742bcb12)}
+.creator-section:has(#w){order:2}
+#pause-menu{order:1;flex:0 0 36px;width:36px;height:36px;margin-left:2px;padding:0!important;display:grid;place-items:center;border:1px solid #ffffff22!important;border-radius:11px!important;background:linear-gradient(145deg,#292e4b,#1a1e36)!important;color:#fff;font-size:17px}
+.dashboard-pane{height:100%;overflow:auto;padding:14px!important;background:linear-gradient(155deg,#191e39,#111528)!important}
+.dashboard-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.dashboard-heading h2{margin:0;font-size:18px}
+.dashboard-heading p{margin:3px 0 0;color:#aeb5d0;font-size:11px}
+.dashboard-kicker{color:#ff7dbf;font-size:9px;font-weight:800;letter-spacing:.12em}
+.dashboard-progress{margin:10px 0 12px;padding:12px;border:1px solid #ffffff12;border-radius:13px;background:linear-gradient(120deg,#232a4a,#191d34)}
+.dashboard-progress-line{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;color:#dbe0f4;font-size:11px}
+.dashboard-progress .b{height:8px}
+.task-list,.rank-list,.achievement-grid{display:grid;gap:8px}
+.task-card,.rank-card,.achievement-card{min-width:0;padding:10px;border:1px solid #ffffff12;border-radius:12px;background:#ffffff06}
+.task-card{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:8px}
+.task-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#292e4b;font-size:17px}
+.task-card b,.achievement-card b{display:block;color:#f3f4fc;font-size:12px}
+.task-card small,.achievement-card small,.rank-card small{display:block;margin-top:2px;color:#aab1cb;font-size:10px}
+.task-status{padding:4px 7px;border-radius:99px;background:#292e4b;color:#aeb5d0;font-size:9px;font-weight:800;white-space:nowrap}
+.task-card.is-done,.achievement-card.is-unlocked{border-color:#42d69b44;background:linear-gradient(120deg,#19a87817,#ffffff05)}
+.task-card.is-done .task-status,.achievement-card.is-unlocked .task-status{background:#164b3b;color:#73f0bd}
+.rank-card{display:flex;align-items:center;gap:10px}
+.rank-number{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:#252a44;color:#c3cae1;font-size:12px;font-weight:900}
+.rank-card.top-1 .rank-number{background:#6a5121;color:#ffe17c}
+.rank-card.top-2 .rank-number{background:#41485c;color:#e8efff}
+.rank-card.top-3 .rank-number{background:#62442e;color:#ffc18c}
+.rank-card img{width:38px!important;height:38px!important}
+.rank-info{flex:1;min-width:0}
+.rank-info b{display:block;overflow:hidden;color:#fff;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.rank-meta{display:flex;justify-content:space-between;gap:8px;margin-top:5px;color:#aeb5d0;font-size:10px}
+.rank-value{color:#ffda6b;font-weight:800;font-variant-numeric:tabular-nums}
+.rank-bar{height:5px;margin-top:4px;overflow:hidden;border-radius:9px;background:#090d1d}
+.rank-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ffb83f,#ff4e9b)}
+.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.achievement-card{min-height:112px}
+.achievement-card .task-icon{margin-bottom:8px}
+.achievement-card .task-status{display:inline-block;margin-top:8px}
+#tasks-panel,#ranking-panel,#achievements-panel{scrollbar-width:thin}
 #mc>.creator+br{display:none}
 #mc:has(.creator)>.creator~button{margin-top:7px}
 #mc:has(.creator)>button:last-child{width:100%;padding:11px!important;background:linear-gradient(100deg,#e93691,#742bcb)!important}
@@ -285,6 +324,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
  <div class="p side-pane active" id="me"></div><div class="p side-pane" id="rel"></div>
  <div class="p side-pane" id="social"><div class="panel-heading">📱 Torcida aqui fora <small>· só você vê</small></div><div id="tw"></div></div>
  <div class="p side-pane" id="log" aria-live="polite"></div>
+ <div class="p side-pane dashboard-pane" id="tasks-panel"></div>
+ <div class="p side-pane dashboard-pane" id="ranking-panel"></div>
+ <div class="p side-pane dashboard-pane" id="achievements-panel"></div>
 </div>
 <div class="p" id="chat" style="display:none"><b id="cinfo"></b><div id="chat-messages" aria-live="polite"></div><input id="ct" maxlength="120" placeholder="Mensagem para a sala"><button id="cs">Enviar</button><button id="cx">Sair da sala</button></div></div>
 <div id="home"><div></div></div><div class="o" id="m"><div class="p" id="mc"></div></div><div id="online-notice" role="status" aria-live="polite"><strong></strong><span></span></div>
@@ -335,7 +377,7 @@ if(c=='Q'){add('Higiene',25);a==me&&ev(laundry)}
 if(c=='R')a==me&&ev(wardrobe);
 if(c=='O'&&tv=='fone'){answer(a)}if(0){tv='';if(R(2)){a.coins+=60;log(`📞 ${a.n} atendeu o Big Fone: +60 estalecas!`)}else{wall.includes(a.i)||a.i==leader||wall.push(a.i);a.vip=false;log(`📞 ${a.n} atendeu o Big Fone e foi direto pro PAREDÃO!`)}}
 if(c=='K'){if(extra=='psych')ev(()=>psychologist(a));else if(a==me&&extra)ev(confess);else{a.bat=100;say(a,'🔋 Bateria trocada.')}}})}
-function task(k){if(!done[k]){done[k]=1;me.coins+=25;me.pop=cl(me.pop+4);log('✅ Tarefa diária concluída (+25 estalecas, +público)')}}
+function task(k){if(!done[k]){done[k]=1;if(!Array.isArray(st.achievements))st.achievements=[];if(!st.achievements.includes(k))st.achievements.push(k);me.coins+=25;me.pop=cl(me.pop+4);log('✅ Tarefa diária concluída (+25 estalecas, +público)')}}
 function psychologist(a=me){if(a.out)return;if(a.need.Sanidade>=50)return a==me&&log('🧠 A psicóloga atende apenas quando sua sanidade está abaixo de 50%.');if(a.psychDay==day)return a==me&&log('🧠 Você já conversou com a psicóloga hoje.');a.psychDay=day;addSanity(a,10);news(`🧠 ${a.n} conversou com a psicóloga (+10% de sanidade).`);a==me&&info('A conversa ajudou. Sua sanidade aumentou 10%.')}
 let centralUsed=false,pratos=0;
 function social(a,b,k){social_(a,b,k);hold(a,b)}
@@ -612,18 +654,18 @@ function dishes(){hunt('Louça 🧽','🍽️',3,v=>{if(v>=.6)pratos=0;reward('l
 function xrayGame(){order('Raio-X: faça as poses 📹',['🙌','✌️','😜','💪','🤳','👋'],4,8,v=>{me.pop=cl(me.pop+v*6-2);task('raiox')})}
 function laundry(){timed('Lavanderia 🧺','Separe roupas brancas e coloridas. Errou, perde ponto.',12,(g,fin)=>{let n=0,ok=0,cur;const h=document.createElement('h1');g.appendChild(h);const nx=()=>{cur=R(2);h.textContent=cur?pick(['🥼','🧦⬜','👕⬜','🤍']):pick(['👗','👖','🩳','🧣'])};const hit=v=>{v==cur?ok++:ok--;if(++n==10)fin(ok/10);else nx()};btn(g,'⬜ Brancas',()=>hit(1));btn(g,'🌈 Coloridas',()=>hit(0));nx();return()=>ok/10},v=>reward('roupa',v,'🧺 Roupa lavada!'))}
 function wardrobe(){const C=['#2bb3d6','#e8467a','#f28c28','#4caf50','#8e5bd0','#f4d03f','#222222','#f5f5f5'],H=['#22140a','#6b3a12','#111111','#d9a84e','#a8322a','#e05aa8'],S=['#f1c7a0','#d9a57a','#a86f4a','#5e3a26'];
-modal('<div class="creator"><header class="creator-heading"><small>CASA VIGIADA · SEU ELENCO</small><h2>Crie seu participante</h2><p>Escolha seu visual, conte quem você é e entre no jogo.</p></header><div class="creator-preview"><canvas id="pv" width="240" height="220"></canvas><div><div class="creator-field" id="creator-identity"><label for="nm">Nome na casa</label><input id="nm" maxlength="12" placeholder="Como vão te chamar?" autocomplete="off"></div><div class="creator-field" style="margin-top:8px"><label for="pron">Pronomes</label><input id="pron" maxlength="16" placeholder="Ex.: ela/dela" autocomplete="off"></div></div></div><div class="creator-field"><label for="bio">Sua apresentação</label><input id="bio" maxlength="80" placeholder="Uma frase para o público lembrar de você" autocomplete="off"></div><section class="creator-section"><h3>VISUAL DO PARTICIPANTE</h3><div class="creator-options" id="w"></div></section><section class="creator-section"><h3>SEU JEITO DE JOGAR</h3><div class="creator-options" id="pstyle"></div></section></div>',[['Entrar na casa',()=>{me.n=$('nm').value.replace(/[<>&]/g,'').trim()||me.n;me.nickname='';me.pronouns=$('pron').value.replace(/[<>&]/g,'').trim();me.bio=$('bio').value.replace(/[<>&]/g,'').trim();log(`✨ ${me.n} entrou na casa com um novo visual.`);if(net){net.editingLook=false;trackPeer()}}]]);
+modal('<div class="creator"><header class="creator-heading"><small>CASA VIGIADA · SEU ELENCO</small><h2>Crie seu participante</h2><p>Escolha seu visual, conte quem você é e entre no jogo.</p></header><div class="creator-preview"><canvas id="pv" width="240" height="220"></canvas><div><div class="creator-field" id="creator-identity"><label for="nm">Nome na casa</label><input id="nm" maxlength="12" placeholder="Como vão te chamar?" autocomplete="off"></div><div class="creator-field" style="margin-top:8px"><label for="pron">Pronomes</label><input id="pron" maxlength="16" placeholder="Ex.: ela/dela" autocomplete="off"></div></div></div><div class="creator-field"><label for="bio">Sua apresentação</label><input id="bio" maxlength="80" placeholder="Uma frase para o público lembrar de você" autocomplete="off"></div><section class="creator-section"><h3>ESTILO DE JOGO E PERFIL</h3><div class="creator-options" id="pstyle"></div></section><section class="creator-section"><h3>VISUAL DO PARTICIPANTE</h3><div class="creator-options" id="w"></div></section></div>',[['Entrar na casa',()=>{me.n=$('nm').value.replace(/[<>&]/g,'').trim()||me.n;me.nickname='';me.pronouns=$('pron').value.replace(/[<>&]/g,'').trim();me.bio=$('bio').value.replace(/[<>&]/g,'').trim();log(`✨ ${me.n} entrou na casa com um novo visual.`);if(net){net.editingLook=false;trackPeer()}}]]);
 $('nm').value=me.n==='Você'?'':me.n;$('pron').value=me.pronouns||'';$('bio').value=me.bio||'';const show=()=>{const c=$('pv').getContext('2d');c.setTransform(3.4,0,0,3.4,0,0);c.clearRect(0,0,80,80);body(c,35,60,me,0,0,0)},cyc=(k,l)=>()=>{me[k]=l[(l.indexOf(me[k])+1)%l.length];show()};
 [['♂ / ♀',cyc('g',['m','f'])],['Camisa',cyc('top',C)],['Calça / saia',cyc('bot',C)],['Cabelo',cyc('hs',[0,1,2,3])],['Cor do cabelo',cyc('hair',H)],['Pele',cyc('skin',S)]].forEach(([t,f])=>btn($('w'),t,f));
 [
-['Personalidade',cyc('personality',['Cooperativo','Espirituoso','Estratégico','Apaixonado','Fogo','Cauteloso','Social','Introspectivo'])],
-['Estilo',cyc('style',['Neon','Clássico','Despojado','Glam','Esportivo','Alternativo'])],
-['Objetivo',cyc('objective',['Jogar em grupo','Jogar sozinho','Buscar o amor','Entreter o público','Vencer a prova'])]
-].forEach(([t,f])=>btn($('pstyle'),t,()=>{f();log(`🎭 ${t}: ${me[ t=='Personalidade'?'personality':t=='Estilo'?'style':'objective']}`)}));show()}
+['Personalidade','personality',cyc('personality',['Cooperativo','Espirituoso','Estratégico','Apaixonado','Fogo','Cauteloso','Social','Introspectivo'])],
+['Estilo de jogo','style',cyc('style',['Neon','Clássico','Despojado','Glam','Esportivo','Alternativo'])],
+['Objetivo','objective',cyc('objective',['Jogar em grupo','Jogar sozinho','Buscar o amor','Entreter o público','Vencer a prova'])]
+].forEach(([label,key,change])=>{const b=btn($('pstyle'),`${label}: ${me[key]}`,()=>{change();b.textContent=`${label}: ${me[key]}`;log(`🎭 ${label}: ${me[key]}`)});b.title='Toque para escolher outra opção'});show()}
 function shop(){if((day-1)%7)return log('🛒 Compras só uma vez por semana (dias 1, 8, 15…).');const g=me.vip?'tct':'tcn',mates=alive().filter(a=>a!=me&&a.vip==me.vip);
 const give=v=>()=>{v=Math.min(v,me.coins);me.coins-=v;kitty[g]+=v;log(`💰 Você colocou ${v} na vaquinha.`);ev(shop)},buy=(c,n)=>()=>{if(kitty[g]>=c){kitty[g]-=c;food[g]+=n;log('🛒 Compra do grupo feita!')}else log('A vaquinha não dá.');ev(shop)};
 modal(`<h3>Compras do grupo ${me.vip?'Tá com Tudo':'Tá com Nada'}</h3>Suas estalecas: ${me.coins}<br>Vaquinha: <b>${kitty[g]}</b> · Despensa: ${food[g]}`,[['Dar 10',give(10)],['Dar 30',give(30)],['Dar tudo',give(1e4)],['🙏 Pedir ao grupo (1x por dia)',()=>{if(done.pedir){log('O grupo já colaborou hoje.');return ev(shop)}done.pedir=1;mates.forEach(a=>{const v=Math.min(a.coins,R(30));a.coins-=v;kitty[g]+=v;log(`${a.n} deu ${v} estalecas.`)});ev(shop)}],['Comprar cesta +5 (40)',buy(40,5)],['Comprar banquete +12 (90)',buy(90,12)],['Sair']])}
-function ui(){$('top').innerHTML=`<div class="top-brand"><span class="logo">◉</span><strong>CASA <em>VIGIADA</em></strong></div><div class="top-phase">${['Líder + Festa','Anjo + Big Fone','Formação do Paredão','Eliminação ao vivo'][(day-1)%4]}</div><div class="top-metrics"><span>Dia <b>${day} · ${clock()}</b></span><span>💰 <b>${me.coins}</b></span><span>📣 <b>${me.pop|0}%</b></span></div>`}
+function ui(){$('top').innerHTML=`<div class="top-brand"><span class="logo">◉</span><strong>CASA <em>VIGIADA</em></strong></div><div class="top-phase">${['Líder + Festa','Anjo + Big Fone','Formação do Paredão','Eliminação ao vivo'][(day-1)%4]}</div><div class="top-metrics"><span>Dia <b>${day} · ${clock()}</b></span><span>💰 <b>${me.coins}</b></span><span>📣 <b>${me.pop|0}%</b></span></div><button id="pause-menu" type="button" aria-label="Abrir menu de pausa" title="Menu de pausa">Ⅱ</button>`;$('pause-menu').onclick=()=>menuHome()}
 const hide=()=>$('pie').innerHTML='';
 function pie(px,py,list){hide();const w=cv.clientWidth,h=cv.clientHeight,rx=95,ry=Math.min(120,h/2-20);px=Math.max(rx+50,Math.min(w-rx-50,px));py=Math.max(ry+18,Math.min(h-ry-18,py));
 list.concat([['✖',null]]).forEach(([t,fn],i,l)=>{if(!fn){const z=btn($('pie'),'✖',hide);z.style.left=px+'px';z.style.top=py+'px';z.style.background='#a22';return}l=list;const b=btn($('pie'),t,()=>{hide();fn();ui()}),g=i/l.length*6.283-1.57;b.style.left=px+Math.cos(g)*rx+'px';b.style.top=py+Math.sin(g)*ry+'px'})}
@@ -689,7 +731,6 @@ function page(html,list){const h=$('home');h.style.display='flex';const d=h.firs
 function resume(){$('home').style.display='none';open=false;noSave=false;askAI()}
 function menuHome(had=true){open=true;page('<p>O reality é seu. O público decide.</p>',[[had?'▶ Continuar':'▶ Jogar',resume],['✨ Novo jogo',reset],['⚙️ Configurações',()=>config(had)],['❓ Como jogar',()=>page('<p>Clique no chão para andar e em objetos ou pessoas para interagir.<br>Arraste para girar a câmera.</p>',[['Voltar',()=>menuHome(had)]])],['⏻ Sair',()=>{save();page('<p>Progresso salvo. Pode fechar a aba.</p>',[['Voltar',()=>menuHome(had)]])}]])}
 function config(had){const t=(k,l)=>[`${l}: ${cfg[k]?'ligado':'desligado'}`,()=>{cfg[k]=!cfg[k];if(k=='snd')setSound(cfg.snd);else try{localStorage.setItem('casa-cfg',JSON.stringify(cfg))}catch(e){}config(had)}];page('<p>Configurações</p>',[t('snd','🔊 Som'),t('bad','🤬 Palavrões'),t('ai','🤖 Falas com IA'),['Voltar',()=>menuHome(had)]])}
-btn($('tools'),'☰ Menu',()=>menuHome());
 const st={votes:[],tent:0,don:{},won:[],imm:[],falso:0,back:-1,branco:0,queri:0,open:false,quit:0};
 const swap=(o,n)=>PLAN.forEach(d=>d.forEach(e=>e[1]===o&&(e[1]=n)));
 const face=(a,s=48)=>{const k=document.createElement('canvas');k.width=k.height=80;const g=k.getContext('2d');g.fillStyle='#38406b';g.fillRect(0,0,80,80);g.setTransform(2.6,0,0,2.6,0,0);body(g,15,59,a,0,0,0);return`<img src="${k.toDataURL?.()}" width="${s}" height="${s}" style="border-radius:50%;border:2px solid #fd3;vertical-align:middle" alt="${a.n}">`};
@@ -737,7 +778,7 @@ const day0=newDay;newDay=()=>{day0();st.won=[];if(st.back>=0){const a=A[st.back]
 const MORE={piada:[8,0,'Conhece a do paredão?','KKKKK para!','Sem graça.'],dançar:[7,5,'Bora dançar?','Bora!','Agora não.'],cochicho:[6,0,'Vem cá, segredo…','Conta tudo!','Tô fora.'],massagem:[8,6,'Deita que eu faço massagem.','Que delícia…','Mão pesada!'],consolar:[12,2,'Tô aqui com você.','Obrigado(a) 🥺','Não preciso.'],desabafo:[9,1,'Preciso desabafar.','Pode falar.','De novo?'],cartas:[7,0,'Uma partida de baralho?','Vou te ganhar!','Cansei.'],desculpa:[14,0,'Me desculpa por aquilo.','Tá perdoado.','Vou pensar.'],look:[5,4,'Esse look tá tudo!','Amei, obrigado!','Sei…'],comida:[10,2,'Fiz um prato pra você.','Você é tudo!','Tá salgado.'],declarar:[3,14,'Penso em você o dia todo.','Eu também 🥰','Calma…'],cafuné:[5,9,'Quer um cafuné?','Quero muito.','Não.'],zoar:[-6,0,'Planta detected!','Ha ha, palhaço.','Vai se ferrar!'],pegadinha:[-9,0,'BU!','Que susto!','Idiota!'],provocar:[-14,-4,'Seu jogo é fraco.','Veremos.','Fraco é você!'],ignorar:[-8,-6,'*vira a cara*','Uai?','Grosso(a)!']};
 const soc0=social;social=(a,b,k)=>{soc0(a,b,k);const d=MORE[k];if(d&&a.job){const c=a.job.cb;a.job.cb=()=>{c();const e=r(a.i,b.i);e.f=cl(e.f+d[0]);e.r=cl(e.r+d[1]);say(a,d[2]);Math.random()<.4&&remember(a.i,d[0]<0?'zoeira':k=='dançar'?'danca':'carinho',b.i);say(b,e.f>30?d[3]:d[4])}}};
 const menu0=menu;menu=(p,x,y)=>{const sub=ks=>()=>pie(x,y,ks.map(k=>[k,()=>{if(acts<1)return log('Limite de ações do dia!');acts--;social(me,p,k)}])),K_=Object.keys(MORE);pie(x,y,[['⭐ Clássicas',()=>menu0(p,x,y)],['😊 Amizade',sub(K_.slice(0,10))],['❤️ Romance',sub(['declarar','cafuné','massagem','dançar','look'])],['😈 Treta',sub(K_.slice(12,16).concat('jogar água','cuspir','jogar comida','esconder chinelo'))],['🤝 Juntos',sub(['conselho','brinde','treino','estratégia','receita'])]])};
-function selfMenu(x,y){const act=(t,f)=>()=>{if(guest_()){command({t:'self',act:t});return}me.chat=40;me.chatAct=t;f&&f()};pie(x,y,[['💃 Dançar',act('dance',()=>me.need.Diversão+=10)],['😭 Chorar',act('cry')],['🎉 Comemorar',act('cheer')],['📸 Pose pra câmera',act('pose',()=>me.pop+=.5)],['😤 Surtar',act('rage',()=>me.pop+=R(9)-4)],['🧘 Meditar',act('talk',()=>me.mood=2)],['👔 Personalizar',()=>wardrobe()],['🧠 Revisar memórias',()=>modal(`<h3>Memórias de ${me.nickname||me.n}</h3>${mem.filter(m=>m.w==me.i||m.t==me.i).slice(-12).map(m=>`Dia ${m.d}: ${A[m.w]?.n||'Alguém'} · ${VERB[m.k]||m.k}`).join('<br>')||'Nenhuma memória marcante ainda.'}`,[['Fechar']])],['🔴 Abrir botão de desistência',()=>modal('Apertar o botão da desistência? Não tem volta.',[['Apertar',desistirDaCasa],['Cancelar']])]])}
+function selfMenu(x,y){const act=(t,f)=>()=>{if(guest_()){command({t:'self',act:t});return}me.chat=40;me.chatAct=t;f&&f()},options=[['💃 Dançar',act('dance',()=>me.need.Diversão+=10)],['😭 Chorar',act('cry')],['🎉 Comemorar',act('cheer')],['📸 Pose pra câmera',act('pose',()=>me.pop+=.5)],['😤 Surtar',act('rage',()=>me.pop+=R(9)-4)],['🧘 Meditar',act('talk',()=>me.mood=2)],['👔 Personalizar',()=>wardrobe()],['🧠 Revisar memórias',()=>modal(`<h3>Memórias de ${me.nickname||me.n}</h3>${mem.filter(m=>m.w==me.i||m.t==me.i).slice(-12).map(m=>`Dia ${m.d}: ${A[m.w]?.n||'Alguém'} · ${VERB[m.k]||m.k}`).join('<br>')||'Nenhuma memória marcante ainda.'}`,[['Fechar']])]];if(!net)options.push(['🔴 Abrir botão de desistência',()=>modal('Apertar o botão da desistência? Não tem volta.',[['Apertar',desistirDaCasa],['Cancelar']])]);pie(x,y,options)}
 let moreT=5,rareT=20;const extra0=extra;extra=(dt,gm)=>{extra0(dt,gm);wall=wall.filter(i=>i!=leader&&i!=shield&&!st.imm.includes(i)&&!A[i].out);if(monster>=0&&(monster==leader||monster==angel))monster=-1;
 if((moreT-=dt*speed)<=0){moreT=20;const l=alive().filter(a=>a!=me&&!a.job&&!a.act&&!a.frozen);if(l.length){const a=pick(l),b=pick(alive().filter(p=>p!=a&&p!=me));b&&social(a,b,pick(Object.keys(MORE)))}}
 if((rareT-=dt*speed)<=0){rareT=30;quitB.style.display=Math.random()<.2?'':'none';if(!st.branco&&day>1&&Math.random()<.15)branco();const g=food.tct<2?true:food.tcn<2?false:null;if(g!==null&&st['fd'+g]!=day){st['fd'+g]=day;food[g?'tct':'tcn']+=10;A.forEach(a=>!a.out&&a.vip==g&&(a.coins=Math.max(0,a.coins-10)));news('🍚 A produção mandou arroz e feijão de emergência (-10 estalecas do grupo).');const l=alive().filter(a=>a!=me&&a.vip==g);if(l.length>1){social(l[0],l[1],'briga');news(`🍗 Briga por comida no ${g?'Tá com Tudo':'Tá com Nada'}!`)}}}};
@@ -1275,24 +1316,55 @@ if(st.sit!=day&&min>=660&&livre()){st.sit=day;st.ev=abs();st.cn++;day%2?situacao
 else if(!open&&min>=480&&min<1320&&Math.random()<gm/240)revide();
 checkSanity();if(me.out)quitB.style.display='none';painel()};
 }
-document.querySelectorAll('#side-tabs [data-panel]').forEach(tab=>tab.addEventListener('click',()=>{const panel=tab.dataset.panel;document.querySelectorAll('#side-tabs [data-panel]').forEach(button=>button.setAttribute('aria-selected',String(button===tab)));document.querySelectorAll('.side-pane').forEach(pane=>pane.classList.toggle('active',pane.id===panel))}));
-function openSidePanel(panel){
+const HUD_TASKS=[
+{key:'cozinhar',icon:'🍳',title:'Cozinhar',description:'Prepare uma refeição para recuperar suas energias.'},
+{key:'varrer',icon:'🧹',title:'Dar uma geral',description:'Faça uma atividade de faxina pela casa.'},
+{key:'louça',icon:'🧽',title:'Lavar a louça',description:'Ajude a manter a cozinha em ordem.'},
+{key:'roupa',icon:'🧺',title:'Lavar roupa',description:'Complete uma rodada na lavanderia.'},
+{key:'confessar',icon:'🎙️',title:'Passar no confessionário',description:'Responda ao Queridômetro ou fale com o público.'},
+{key:'raiox',icon:'📹',title:'Fazer o Raio-X',description:'Participe do Raio-X do dia.'}
+];
+let currentHudPanel='',hudPanelKeys={};
+function renderHudPanel(panel){
+if(panel==='tasks-panel'){
+const key=`${day}:${JSON.stringify(done)}`;if(hudPanelKeys[panel]===key)return;hudPanelKeys[panel]=key;
+const completed=HUD_TASKS.filter(item=>done[item.key]).length;
+const pane=$('tasks-panel'),scroll=pane.scrollTop;pane.innerHTML=`<div class="dashboard-heading"><div><span class="dashboard-kicker">CASA VIGIADA · DIA ${day}</span><h2>Suas tarefas</h2><p>Conclua atividades para ganhar estalecas e público.</p></div><span class="task-status">${completed}/${HUD_TASKS.length}</span></div><div class="dashboard-progress"><div class="dashboard-progress-line"><strong>Progresso de hoje</strong><span>${completed} de ${HUD_TASKS.length}</span></div><div class="b"><i style="width:${completed/HUD_TASKS.length*100}%;background:linear-gradient(90deg,#38d6a0,#71e1e5)"></i></div></div><div class="task-list">${HUD_TASKS.map(item=>`<article class="task-card ${done[item.key]?'is-done':''}"><span class="task-icon">${item.icon}</span><div><b>${item.title}</b><small>${item.description}</small></div><span class="task-status">${done[item.key]?'Concluída':'Pendente'}</span></article>`).join('')}</div><p class="dashboard-kicker" style="margin-top:12px">RECOMPENSA POR TAREFA · 25 ESTALECAS + POPULARIDADE</p>`;pane.scrollTop=scroll;
+return
+}
+if(panel==='ranking-panel'){
+const ranked=A.slice().sort((a,b)=>b.pop-a.pop||a.i-b.i);
+const key=JSON.stringify([day,ranked.map(a=>[a.i,a.pop,a.out,a.vip,a.nickname])]);if(hudPanelKeys[panel]===key)return;hudPanelKeys[panel]=key;
+const pane=$('ranking-panel'),scroll=pane.scrollTop;pane.innerHTML=`<div class="dashboard-heading"><div><span class="dashboard-kicker">TORCIDA DA CASA</span><h2>Ranking de popularidade</h2><p>${alive().length} participantes ainda na disputa.</p></div><span class="task-status">DIA ${day}</span></div><div class="rank-list">${ranked.map((a,i)=>{const score=Math.max(0,Math.min(100,Number(a.pop)||0));const status=a.out?'Eliminado(a)':a===me?'Você':a.vip?'Tá com Tudo':'Tá com Nada';return`<article class="rank-card ${i<3?`top-${i+1}`:''}"><span class="rank-number">${i+1}</span>${face(a,38)}<div class="rank-info"><b>${esc(a.nickname||a.n)}</b><small>${status}</small><div class="rank-bar"><i style="width:${score}%"></i></div></div><span class="rank-value">${Math.round(score)}%</span></article>`}).join('')}</div>`;pane.scrollTop=scroll;
+return
+}
+if(panel==='achievements-panel'){
+const unlocked=Array.isArray(st.achievements)?st.achievements:[];
+const key=JSON.stringify(unlocked);if(hudPanelKeys[panel]===key)return;hudPanelKeys[panel]=key;
+const count=HUD_TASKS.filter(item=>unlocked.includes(item.key)).length;
+$('achievements-panel').innerHTML=`<div class="dashboard-heading"><div><span class="dashboard-kicker">MARCA DA TEMPORADA</span><h2>Conquistas</h2><p>Suas vitórias ficam salvas mesmo quando o dia termina.</p></div><span class="task-status">${count}/${HUD_TASKS.length}</span></div><div class="dashboard-progress"><div class="dashboard-progress-line"><strong>Álbum de conquistas</strong><span>${count} desbloqueadas</span></div><div class="b"><i style="width:${count/HUD_TASKS.length*100}%;background:linear-gradient(90deg,#ffbd4a,#ff5b9d)"></i></div></div><div class="achievement-grid">${HUD_TASKS.map(item=>{const earned=unlocked.includes(item.key);return`<article class="achievement-card ${earned?'is-unlocked':''}"><span class="task-icon">${item.icon}</span><b>${item.title}</b><small>${item.description}</small><span class="task-status">${earned?'Desbloqueada':'Bloqueada'}</span></article>`}).join('')}</div>`;
+}
+}
+document.querySelectorAll('#side-tabs [data-panel]').forEach(tab=>tab.addEventListener('click',()=>{currentHudPanel='';const panel=tab.dataset.panel;document.querySelectorAll('#side-tabs [data-panel]').forEach(button=>button.setAttribute('aria-selected',String(button===tab)));document.querySelectorAll('.side-pane').forEach(pane=>pane.classList.toggle('active',pane.id===panel))}));
+function openSidePanel(panel,showDrawer=true){
+currentHudPanel=['tasks-panel','ranking-panel','achievements-panel'].includes(panel)?panel:'';
 document.querySelectorAll('#side-tabs [data-panel]').forEach(tab=>{
 const active=tab.dataset.panel===panel;
 tab.setAttribute('aria-selected',String(active));
 });
 document.querySelectorAll('.side-pane').forEach(pane=>pane.classList.toggle('active',pane.id===panel));
-if(window.matchMedia('(max-width:899px)').matches)document.body.classList.add('drawer-open');
+if(showDrawer&&window.matchMedia('(max-width:899px)').matches)document.body.classList.add('drawer-open');
+if(currentHudPanel)renderHudPanel(currentHudPanel);
 }
 document.querySelectorAll('#left-nav [data-left], #mobile-nav [data-left]').forEach(button=>button.addEventListener('click',()=>{
 document.querySelectorAll('#left-nav [data-left], #mobile-nav [data-left]').forEach(b=>b.classList.toggle('active',b.dataset.left===button.dataset.left));
 const action=button.dataset.left;
-if(action==='home'){document.body.classList.remove('drawer-open');view=me.f;cam=false;follow=0;ui();return}
-if(action==='tasks'){openSidePanel('me');return}
-if(action==='ranking'){modal('<h3>🏆 Ranking da casa</h3>'+alive().slice().sort((a,b)=>b.pop-a.pop).map((a,i)=>`<p style="text-align:left"><b>${i+1}. ${a.nickname||a.n}</b> · ${a.pop|0}% popularidade</p>`).join(''),[['Fechar']]);return}
-openSidePanel('me');
-modal('<h3>♕ Conquistas</h3><p>Conquistas desbloqueadas nesta temporada:</p>'+['cozinhar','varrer','louça','roupa','confessar','raiox'].map(k=>`<p>${done[k]?'✅':'⬜'} ${k[0].toUpperCase()+k.slice(1)}</p>`).join(''),[['Fechar']]);
+if(action==='home'){document.body.classList.remove('drawer-open');view=me.f;cam=false;follow=0;openSidePanel('me',false);ui();return}
+if(action==='tasks'){openSidePanel('tasks-panel');return}
+if(action==='ranking'){openSidePanel('ranking-panel');return}
+openSidePanel('achievements-panel');
 }));
 document.querySelectorAll('#side-tabs [data-panel]').forEach(tab=>tab.addEventListener('click',()=>{if(window.matchMedia('(max-width:899px)').matches)document.body.classList.add('drawer-open')}));
+const uiHud=ui;ui=()=>{uiHud();if(currentHudPanel)renderHudPanel(currentHudPanel)};
 const had=load();ui();menuHome(had);requestAnimationFrame(loop);
 </script></body></html>
