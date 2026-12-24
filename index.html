@@ -157,7 +157,80 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
  #chat button{flex:1}
  #chat input{height:38px}
 }
+
+/* Premium desktop HUD */
+#app{grid-template-columns:64px minmax(0,1fr) 348px;grid-template-areas:"rail top top" "rail roles roles" "rail game side" "rail chat chat"}
+#left-nav{grid-area:rail;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 5px;overflow:hidden}
+#left-nav button{width:54px;height:58px;margin:0;padding:5px 3px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px!important;background:#171b30!important;border:1px solid transparent!important;color:#aeb3cc!important}
+#left-nav button span{font-size:20px;line-height:1}
+#left-nav button small{font-size:9px;font-weight:700}
+#left-nav button.active{color:#fff!important;background:linear-gradient(145deg,#ec3e91,#6726b8)!important;border-color:#ff77bd55!important;box-shadow:0 8px 22px #d42a8155}
+#left-nav button[data-left="tasks"] span{color:#63e5ff}
+#left-nav button[data-left="ranking"] span{color:#ffd45c}
+#left-nav button[data-left="achievements"] span{color:#ffb13b}
+#top{background:linear-gradient(100deg,#151b3a,#11152c 70%,#1b1937)!important;border-radius:14px!important}
+.top-brand{letter-spacing:.12em;text-transform:uppercase}
+.top-brand .logo{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:linear-gradient(145deg,#ff4b9a,#842de4);color:#fff!important;filter:none}
+.top-phase{border:0!important;background:transparent!important;text-transform:uppercase;letter-spacing:.04em}
+.top-metrics span{background:#0e1329;border-color:#ffffff10!important}
+#roles{height:46px;align-items:center;padding:4px 2px 6px}
+.role-chip{height:40px!important;border-radius:12px!important;background:linear-gradient(145deg,#202748,#171b31)!important}
+.role-chip span{color:#8e94b1}
+#game{border:1px solid #4f5c9a55!important;border-radius:16px!important;background:linear-gradient(#1a1f45,#11152b)!important}
+#tools{top:8px!important;left:50%!important;right:auto!important;transform:translateX(-50%);max-width:calc(100% - 24px)!important;width:max-content;background:#11162bd9!important;border:1px solid #8d96d955!important;border-radius:12px!important;box-shadow:0 12px 32px #07091855}
+#tools button{min-height:34px;border:1px solid #ffffff10!important;border-radius:8px!important;background:#202746!important}
+#tools button:first-child{background:linear-gradient(145deg,#ec3e91,#6c2bc1)!important}
+#app>.g{height:auto!important;padding:0!important;background:transparent;border:0!important}
+#side-tabs{border:1px solid #ffffff12!important;background:#14192fee!important}
+#side-tabs button{height:34px!important}
+.side-pane{margin-top:7px!important;border-radius:13px!important;box-shadow:0 16px 40px #0004}
+#rel [data-i]{background:linear-gradient(90deg,#20274799,#191d3599)!important;border:1px solid #ffffff0b!important}
+#me .meter-card{border:1px solid #ffffff12!important;background:linear-gradient(145deg,#252b4d,#1b2038)!important}
+#me .meter-label span{color:#bdc3d7}
+#log{background:#111529!important}
+#chat{background:#151a31e8!important;border:1px solid #6871a544!important}
+#ov{pointer-events:auto!important;cursor:pointer;left:50%!important;right:auto!important;transform:translateX(-50%);width:min(520px,calc(100% - 28px));border:1px solid #ff77bd55!important;background:linear-gradient(90deg,#ef3f8eee,#7331cfee)!important;box-shadow:0 16px 36px #090a18aa}
+
+@media (max-width:899px){
+ #app{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto minmax(260px,1fr) auto!important;grid-template-areas:"top" "roles" "game" "chat"!important;padding:6px 6px 76px!important}
+ #left-nav{position:fixed!important;left:8px!important;right:8px!important;bottom:8px!important;z-index:45!important;height:62px!important;display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:5px!important;padding:5px!important;border:1px solid #ffffff18!important;border-radius:18px!important;background:#10142be8!important;backdrop-filter:blur(14px)!important;box-shadow:0 12px 36px #050711cc}
+ #left-nav button{width:auto!important;height:50px!important;border-radius:12px!important}
+ #left-nav button small{font-size:9px}
+ #app>.g{position:fixed;z-index:40;left:8px;right:8px;bottom:78px;max-height:min(62dvh,560px);height:min(62dvh,560px)!important;display:block!important;padding:7px!important;border:1px solid #7781b14d!important;border-radius:18px!important;background:#12162cf5!important;box-shadow:0 24px 70px #050610cc;backdrop-filter:blur(18px);transform:translateY(calc(100% + 100px));opacity:0;pointer-events:none;transition:.22s ease}
+ body.drawer-open #app>.g{transform:translateY(0);opacity:1;pointer-events:auto}
+ #side-tabs{position:sticky;top:0;z-index:2}
+ #roles{height:40px}
+ #game{height:auto;min-height:280px}
+ #tools{top:5px!important;max-width:calc(100% - 10px)!important}
+ #chat{margin:0!important}
+ #chat-messages{max-height:34px}
+}
+@media (max-width:520px){
+ #app{grid-template-rows:auto auto minmax(220px,calc(100dvh - 260px)) auto!important;padding:4px 4px 72px!important}
+ #top{min-height:58px!important;padding:7px 8px!important}
+ .top-brand{font-size:11px!important}
+ .top-phase{font-size:10px!important;padding:3px 5px!important}
+ .top-metrics span{font-size:10px!important}
+ #roles{height:38px!important}
+ .role-chip{height:34px!important;padding:4px 8px!important}
+ .role-chip span{display:none}
+ .role-chip strong{max-width:110px;font-size:10px}
+ #game{min-height:220px!important;border-radius:14px!important}
+ #tools{overflow-x:auto;justify-content:flex-start;transform:none;left:5px!important;right:5px!important;width:auto!important}
+ #tools button{min-height:32px;padding:5px 7px!important;font-size:10px!important}
+ #left-nav{left:6px!important;right:6px!important;bottom:6px!important}
+ #chat-messages{display:none}
+ #chat input{flex:1 1 calc(100% - 150px)!important;width:auto!important}
+ #chat button{height:34px!important}
+ #app>.g{left:6px;right:6px;bottom:74px;max-height:58dvh;height:58dvh!important}
+}
 </style></head><body><div id="app">
+<nav id="left-nav" aria-label="Navegação principal">
+ <button type="button" data-left="home" class="active" aria-label="Casa"><span>⌂</span><small>Casa</small></button>
+ <button type="button" data-left="tasks" aria-label="Tarefas"><span>▣</span><small>Tarefas</small></button>
+ <button type="button" data-left="ranking" aria-label="Ranking"><span>♛</span><small>Ranking</small></button>
+ <button type="button" data-left="achievements" aria-label="Conquistas"><span>♕</span><small>Conquistas</small></button>
+</nav>
 <div class="p" id="top"></div><div id="roles"></div>
 <div id="game" style="position:relative;overflow:hidden"><canvas id="c"></canvas><div id="tools" style="position:absolute;top:4px;left:4px"></div><div id="pie"></div><div id="ov"></div></div>
 <div class="g">
@@ -1129,5 +1202,23 @@ else if(!open&&min>=480&&min<1320&&Math.random()<gm/240)revide();
 checkSanity();if(me.out)quitB.style.display='none';painel()};
 }
 document.querySelectorAll('#side-tabs [data-panel]').forEach(tab=>tab.addEventListener('click',()=>{const panel=tab.dataset.panel;document.querySelectorAll('#side-tabs [data-panel]').forEach(button=>button.setAttribute('aria-selected',String(button===tab)));document.querySelectorAll('.side-pane').forEach(pane=>pane.classList.toggle('active',pane.id===panel))}));
+function openSidePanel(panel){
+document.querySelectorAll('#side-tabs [data-panel]').forEach(tab=>{
+const active=tab.dataset.panel===panel;
+tab.setAttribute('aria-selected',String(active));
+});
+document.querySelectorAll('.side-pane').forEach(pane=>pane.classList.toggle('active',pane.id===panel));
+if(window.matchMedia('(max-width:899px)').matches)document.body.classList.add('drawer-open');
+}
+document.querySelectorAll('#left-nav [data-left], #mobile-nav [data-left]').forEach(button=>button.addEventListener('click',()=>{
+document.querySelectorAll('#left-nav [data-left], #mobile-nav [data-left]').forEach(b=>b.classList.toggle('active',b.dataset.left===button.dataset.left));
+const action=button.dataset.left;
+if(action==='home'){document.body.classList.remove('drawer-open');view=me.f;cam=false;follow=0;ui();return}
+if(action==='tasks'){openSidePanel('me');return}
+if(action==='ranking'){modal('<h3>🏆 Ranking da casa</h3>'+alive().slice().sort((a,b)=>b.pop-a.pop).map((a,i)=>`<p style="text-align:left"><b>${i+1}. ${a.nickname||a.n}</b> · ${a.pop|0}% popularidade</p>`).join(''),[['Fechar']]);return}
+openSidePanel('me');
+modal('<h3>♕ Conquistas</h3><p>Conquistas desbloqueadas nesta temporada:</p>'+['cozinhar','varrer','louça','roupa','confessar','raiox'].map(k=>`<p>${done[k]?'✅':'⬜'} ${k[0].toUpperCase()+k.slice(1)}</p>`).join(''),[['Fechar']]);
+}));
+document.querySelectorAll('#side-tabs [data-panel]').forEach(tab=>tab.addEventListener('click',()=>{if(window.matchMedia('(max-width:899px)').matches)document.body.classList.add('drawer-open')}));
 const had=load();ui();menuHome(had);requestAnimationFrame(loop);
 </script></body></html>
