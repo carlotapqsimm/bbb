@@ -6,7 +6,7 @@
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:border-box}
 body{margin:0;background:#14171c;color:#eee;font:13px system-ui,sans-serif}input{font:inherit;padding:6px;border-radius:6px}
-#app{max-width:980px;margin:auto}canvas{width:100%;display:block;background:#10204f;touch-action:manipulation}
+#app{width:100%;max-width:1600px;margin:auto}canvas{width:100%;display:block;background:#10204f;touch-action:manipulation}
 .p{background:#222830;border:1px solid #3b4450;border-radius:12px;margin:4px;padding:6px}
 button{font:inherit;color:#fff;background:#333d4a;border:1px solid #55657a;border-radius:8px;padding:7px 11px;margin:2px;cursor:pointer}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
@@ -18,9 +18,37 @@ button{font:inherit;color:#fff;background:#333d4a;border:1px solid #55657a;borde
 #pie button{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;box-shadow:0 3px 9px #000a}#tools button{padding:3px 8px;background:#222830cc}#ov{position:absolute;bottom:8px;left:10%;right:10%;text-align:center;background:#b00e;border-radius:8px;display:none;padding:8px;pointer-events:none}
 #m{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .p{background:linear-gradient(145deg,#262b45ee,#151829ee);border:1px solid #ffffff22;box-shadow:0 8px 24px #0006;border-radius:16px}button{transition:.12s;border-radius:999px;background:linear-gradient(#4a5380,#2c3154);border:1px solid #ffffff33}button:hover{filter:brightness(1.3);transform:translateY(-1px)}#pie button{transform:translate(-50%,-50%)}.b{border-radius:9px;overflow:hidden;height:10px}.b i{border-radius:9px;transition:width .4s}#mc{animation:pop .25s}@keyframes pop{from{transform:scale(.85);opacity:0}}#ov{background:linear-gradient(90deg,#e0246ecc,#7b2ff7cc)!important;border-radius:999px!important;font-weight:700;animation:pop .25s}#home{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:radial-gradient(circle,#43206e,#090b1a 75%);text-align:center;overflow:auto}#home h1{font-size:40px;letter-spacing:3px;margin:8px;background:linear-gradient(90deg,#3ff,#f4d,#fd3);-webkit-background-clip:text;color:transparent}#home button{display:block;width:240px;margin:8px auto;padding:12px}
+@media (min-width:1100px){
+ #app{display:grid;grid-template-columns:minmax(620px,1fr) 360px;grid-template-areas:"top top" "roles roles" "game side" "log side" "chat side";gap:8px;padding:8px}
+ #top{grid-area:top;margin:0}
+ #roles{grid-area:roles;max-height:112px}
+ #game{grid-area:game;margin:0;min-height:520px}
+ #app>.g{grid-area:side;display:grid;grid-template-columns:1fr;align-content:start;max-height:calc(100vh - 180px);overflow-y:auto;padding-right:2px}
+ #app>.g>.p{margin:0 0 8px}
+ #tw{height:220px!important}
+ #log{grid-area:log;height:210px;margin:0}
+ #chat{grid-area:chat;margin:0}
+ #chat input{width:calc(100% - 180px)!important}
+ #tools{max-width:calc(100% - 8px);overflow-x:auto;white-space:nowrap}
+}
+@media (max-width:1099px){
+ #app{padding:4px}
+ #app>.g{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+ #tw{height:280px!important}
+ #log{height:180px}
+}
+@media (max-width:600px){
+ #app{padding:2px}
+ #top{font-size:12px}
+ #roles{max-height:92px}
+ #tw{height:220px!important}
+ #chat input{width:100%!important;margin-bottom:4px}
+ #chat button{width:calc(50% - 4px)}
+ #log{height:160px}
+}
 </style></head><body><div id="app">
 <div class="p" id="top"></div><div id="roles" style="display:flex;gap:6px;overflow-x:auto;padding:0 4px"></div>
-<div style="position:relative;overflow:hidden"><canvas id="c"></canvas><div id="tools" style="position:absolute;top:4px;left:4px"></div><div id="pie"></div><div id="ov"></div></div>
+<div id="game" style="position:relative;overflow:hidden"><canvas id="c"></canvas><div id="tools" style="position:absolute;top:4px;left:4px"></div><div id="pie"></div><div id="ov"></div></div>
 <div class="g"><div class="p" id="me"></div><div class="p" id="rel"></div><div class="p"><b>📱 Torcida aqui fora</b> (só você vê)<div id="tw" style="height:240px;overflow:auto"></div></div></div>
 <div class="p" id="chat" style="display:none"><b id="cinfo"></b><br><input id="ct" maxlength="120" placeholder="Mensagem para a sala" style="width:60%"><button id="cs">Enviar</button><button id="cx">Sair da sala</button></div><div class="p" id="log"></div></div>
 <div id="home"><div></div></div><div class="o" id="m"><div class="p" id="mc"></div></div>
@@ -314,8 +342,10 @@ const water=cy(g,.34,.34,1.7,'#bde8ff',0,0,0,0,.1,.35),blanket=bx(g,.9,.3,1,'#b4
 g.traverse(o=>o.userData.i=a.i);scene.add(g);return{g,body3,legs,arms,water,blanket,broom,icons:{},key:''}}
 let yaw=0,dist=15,tx=7,tz=6,dirtKey='';
 const humor=a=>a.need.Sono<30?'🥱':a.need.Fome<30?'🤤':a.mood<=-2?'😡':a.mood<0?'😢':a.mood>=2?'😄':a.pair>=0?'🥰':'🙂';
-function draw(){if(myCam){view=me.f;cam=false;follow=0}T=performance.now()/1000;const f=me.out?0:cam?A[follow].f:view,F=A[follow],w=cv.parentNode.clientWidth||760,h=Math.round(w*(w<600?.95:.6));
-if(cv.dataset.w!=w){cv.dataset.w=w;rd.setSize(w,h);eye.aspect=w/h;eye.updateProjectionMatrix()}
+function draw(){if(myCam){view=me.f;cam=false;follow=0}T=performance.now()/1000;const f=me.out?0:cam?A[follow].f:view,F=A[follow],w=cv.parentNode.clientWidth||760;
+const desktop=window.innerWidth>=1100;
+const h=Math.round(desktop?Math.max(520,Math.min(window.innerHeight*.62,w*.68)):w*(w<600?.95:.72));
+if(cv.dataset.w!=w+'x'+h){cv.dataset.w=w+'x'+h;rd.setSize(w,h,false);eye.aspect=w/h;eye.updateProjectionMatrix()}
 floors.forEach((g,i)=>g.visible=i==f);
 const key=dirt.length+':'+f;if(key!=dirtKey){dirtKey=key;const d=floors[f].getObjectByName('dirt');d.clear();dirt.filter(v=>v[0]==f).forEach(v=>{cy(d,.22,.22,.012,'#4a3520',v[1],0,v[2]);bx(d,.12,.04,.08,'#ddd2b0',v[1]+.2,0,v[2]-.1)})}
 for(const a of A){const k=[a.n,a.g,a.top,a.bot,a.hs,a.hair,a.skin,a.i==monster,a.i==leader,a.i==angel,a.i==shield,a.acc].join();let d=dolls[a.i];if(!d||d.key!=k){d&&scene.remove(d.g);d=dolls[a.i]=doll(a);d.key=k}
