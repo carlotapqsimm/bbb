@@ -347,7 +347,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const $=id=>document.getElementById(id),R=n=>Math.random()*n|0,pick=a=>a[R(a.length)],cl=v=>Math.max(0,Math.min(100,v));
-const MAP=[["####################","#FCIM.#FCIM#K.X#.@.O#","#.....#....#...#...#","#..TT...TT.##.##...#","#..hh...hh.........#","#..................#","####.####.........S#","#.H..W..#.sssss....#","#.......#.s........#","#.......#.s........#","####.####.s..V.....#","#..................#","#.....U..o...D.....#","#....j.............#","####################"],
+const MAP=[["####################","#FCIM%#FCIM#K.X#.@.O#","#.....#....#...#...#","#..TT...TT.##.##...#","#..hh...hh.........#","#..................#","####.####.........S#","#.H..W..#.sssss....#","#.......#.s........#","#.......#.s........#","####.####.s..V.....#","#..................#","#.....U..o...D.....#","#....j.............#","####################"],
 ["################","#BB.B#BB.B#BB.B#","#....#....#....#","#R...#....#....#","##.####.####.###","#..............#","#..........#H.W#","#..........#...#","#..............#","#.............S#","#..............#","################"],
 ["######################","#QQ....#..N.TT...Y.Y.#","#......#.............#","#......#..........O..#","###.####.............#","#....................#","#.PPPPPPPPZ......Z...#","#.PPPPPPPP.q.q.......#","#.PPPPPPPPZ........Z.#","#.............S......#","#G.G.E.E.p..H........#","######################"],
 ["                ","                ","   ###########  ","   #.LL..#H.W#  ","   #.........#  ","   #.....#####  ","   #.........#  ","   #J...V...k#  ","   #A........#  ","   #Fwb.....S#  ","   ###########  ","                "]];
@@ -1194,7 +1194,7 @@ function vips(w,sel=new Set()){const l=alive().filter(a=>a!=w),ok=()=>{alive().f
 if(w!=me){l.sort((a,b)=>r(w.i,b.i).f-r(w.i,a.i).f).slice(0,3).forEach(a=>sel.add(a.i));return ok()}
 ev(()=>modal('<h3>Quem vai pro Tá com Tudo? (até 3)</h3>',[...l.map(a=>[(sel.has(a.i)?'✅ ':'⬜ ')+a.n,()=>{sel.has(a.i)?sel.delete(a.i):sel.size<3&&sel.add(a.i);vips(w,sel)}]),['Confirmar',ok]]))}
 const exQ=extra;extra=(dt,gm)=>{exQ(dt,gm);
-if(st.lL!==leader){st.lL=leader;if(leader>=0)vips(A[leader])}if(st.lA!==angel){st.lA=angel;if(angel>=0)vips(A[angel])}
+
 st.close=st.close||{};alive().forEach(a=>alive().forEach(b=>a.i<b.i&&r(a.i,b.i).f>=60&&(st.close[pk(a.i,b.i)]=1)));
 allies.forEach(i=>{if(A[i].out||r(0,i).f<30){allies.delete(i);A[i].out||log(`💔 A aliança com ${A[i].n} acabou.`)}});
 if(party<=0&&min>600&&min<1150&&Math.random()<gm/60){const a=pick(alive().filter(a=>a!=me&&!a.job&&!a.act));a&&use(a,pick(['Z','q','p','N','P']))}};
@@ -1212,7 +1212,7 @@ floors.forEach(F=>F.children.forEach(g=>{const c=g.userData.c;if(c!='q'&&c!='j')
 const useC=use;use=(a,ch,ex,o)=>{if(ch!='q'&&ch!='j')return useC(a,ch,ex,o);o=o||find(ch,a);o&&go(a,o.f,o.x,o.y,'laugh',30,()=>{a.need.Conforto=cl(a.need.Conforto+45);a.need.Diversão=cl(a.need.Diversão+10)})};
 // ADMIN com senha
 btn($('tools'),'🛠️',()=>{const k='cv_admin';let p=null;try{p=localStorage.getItem(k)}catch(e){}
-const menu=()=>modal('<h3>🛠️ Admin</h3>',[['⏩ +2 horas',()=>{min=Math.min(NIGHT_MIN-1,min+120)}],['💚 Encher necessidades',()=>{alive().forEach(a=>{for(const n in a.need)a.need[n]=100;a.bat=100});menu()}],['💰 +2000 estalecas',()=>{me.coins+=2000;menu()}],['🍚 Encher despensa',()=>{food.tct+=50;food.tcn+=50;menu()}],['☎️ Tocar Big Fone',()=>{st.ringDay=0;cool=0;const m=min;min=700;ring();min=m}],['🎁 Poder Surpresa',leilao],['Fechar']]);
+const menu=()=>modal('<h3>🛠️ Admin</h3>',[['⏩ +2 horas',()=>{min=Math.min(NIGHT_MIN-1,min+120)}],['💚 Encher necessidades',()=>{alive().forEach(a=>{for(const n in a.need)a.need[n]=100;a.bat=100});menu()}],['💰 +2000 estalecas',()=>{me.coins+=2000;menu()}],['🍚 Encher despensa',()=>{food.tct+=50;food.tcn+=50;menu()}],['☎️ Tocar Big Fone',()=>{st.ringDay=0;cool=0;const m=min;min=700;ring(true);min=m}],['🎁 Poder Surpresa',()=>leilao(true)],['Fechar']]);
 modal(`<h3>🛠️ ${p?'Senha do admin':'Crie uma senha de admin'}</h3><input id="pw" type="password">`,[['Entrar',()=>{const v=$('pw').value;if(!v)return;if(!p){try{localStorage.setItem(k,v)}catch(e){}p=v}v==p?menu():log('Senha incorreta.')}],['Voltar']])});
 let last=performance.now(),acc=0;
 function loop(t){const dt=Math.min(.1,(t-last)/1000);last=t;if(!open&&speed&&!st.finalResult&&(!net||net.started))tick(dt);draw();acc+=dt;if(acc>.4){acc=0;ui()}requestAnimationFrame(loop)}
@@ -1231,8 +1231,8 @@ const tick0=tick;let t_=0,fedor;tick=dt=>{ st.fdtrue=st.fdfalse=day;if(st.final)
  if(pratos>3&&livres[0]&&min<1320)use(livres.shift(),'I','l');
  if(livres[0]&&min<1260&&party<=0&&Math.random()<.5){const ch=um(['P','Z','N','p']);use(um(livres),ch)}
  allies.forEach(i=>{if(r(0,i).f<30){allies.delete(i);log(`💔 ${A[i].n} deixou de ser seu aliado.`)}});
- if(!open&&!st.final&&!atNight()){if(leader>=0&&st.vl!=leader+':'+outs.length){st.vl=leader+':'+outs.length;vips(A[leader],'Líder')}
-  else if(angel>=0&&st.va!=day){st.va=day;vips(A[angel],'Anjo')}
+ if(!open&&!st.final&&!atNight()){if(leader>=0&&st.vl!=leader+':'+outs.length){st.vl=leader+':'+outs.length;}
+  else if(angel>=0&&st.va!=day){st.va=day;}
   else if(day%2==0&&min>900&&st.bf!=day){st.bf=day;ring()}
   else if(day%3==0&&min>1000&&st.ps!=day){st.ps=day;leilao()}
   else if(alive().length==4&&st.vaga==null&&min>600){st.vaga=-1;contest('Prova da Vaga na Final',[],w=>{st.vaga=w.i;news(`🎟️ ${w.n} garantiu vaga na final!`)})}}
@@ -1260,7 +1260,7 @@ function menuG(){grupos();const meu=st.gr.find(g=>g.m.includes(0)),groupOnce=fn=
  ['🗣️ Relembrar jogadas do grupo',()=>{const recent=mem.filter(m=>meu.m.includes(m.w)).slice(-5);if(!recent.length)return log('Ainda não há acontecimentos do grupo para relembrar.');recent.forEach(m=>{const a=A[m.w];if(a)log(`🧠 ${a.n} ${VERB[m.k]||m.k} ${A[m.t]?.n||m.t}.`)})}],
  ['🚪 Sair do grupo',()=>{meu.m=meu.m.filter(i=>i);grupos()}]
  ]:[]),['Fechar']])}
-function complo(g,t){g.m.forEach(i=>i&&(plots[i]=t.i));news(`🤫 Grupo fechou voto em ${t.n}.`);if(Math.random()<.3){g.m.forEach(i=>rel_(t.i,i,-20));plots[t.i]=um(g.m);news(`🕳️ Vazou! ${t.n} descobriu o complô.`)}}
+function complo(g,t){if(day<=3)return;const c=day/4|0;if(g.pact?.c==c){g.m.forEach(i=>i&&(plots[i]=g.pact.t));return}g.pact={c,t:t.i};g.m.forEach(i=>i&&(plots[i]=t.i));news(`🤫 Grupo fechou voto em ${t.n}.`);if(Math.random()<.3){g.m.forEach(i=>rel_(t.i,i,-20));plots[t.i]=um(g.m);news(`🕳️ Vazou! ${t.n} descobriu o complô.`)}}
 // comandos na barra de ferramentas
 btn($('tools'),'👥',()=>!open&&menuG());
 btn($('tools'),'🛋️',()=>!open&&modal(`<h3>Conforto da casa</h3>Saldo: ${me.coins}`,[['Almofadas',30,20],['Colchão novo',60,40],['Ofurô',100,70],['Cafeteira',40,25]].map(([n,c,v])=>[`${n} (${c})`,()=>{if(me.coins<c)return log('Estalecas insuficientes.');me.coins-=c;alive().forEach(a=>{a.need.Conforto=cl(a.need.Conforto+v);a.need.Sono=cl(a.need.Sono+v/3)});news(`🛋️ ${me.n} trouxe: ${n}.`)}]).concat([['Fechar']])));
@@ -1330,18 +1330,18 @@ members.forEach(i=>{const e=r(0,i);e.f=cl(e.f+25);e.r=cl(e.r+8);remember(0,'desc
 if(!members.every(i=>r(0,i).f>=45))return news('🙏 Você pediu desculpas, mas o grupo ainda não confia em você. Tente fazer as pazes novamente.');
 let g=st.gr.find(q=>members.some(i=>q.m.includes(i)));if(!g){g={m:members.slice()};st.gr.push(g)}
 st.gr.forEach(q=>{if(q!==g)q.m=q.m.filter(i=>i!==0&&!members.includes(i))});g.m=[...new Set([...g.m.filter(i=>A[i]&&!A[i].out),0,...members])];st.groupExpelled=null;st.groupFights=0;st.solo=0;lim();news('🤝 O grupo aceitou suas desculpas. Você voltou para o grupo.')}
-function gm_(){lim();const g=meu(),out=alive().filter(a=>a!=me),b=[];const uma=f=>()=>{if(st.gd==day)return log('Só uma movimentação de grupo por dia.');st.gd=day;f()};
+function gm_(){if(day<=3)return log('🤝 Os 3 primeiros dias são para se conhecer. Grupos a partir do dia 4.');lim();const g=meu(),out=alive().filter(a=>a!=me),b=[];const uma=f=>()=>{if(st.gd==day)return log('Só uma movimentação de grupo por dia.');st.gd=day;f()};
 if(!g){b.push(['➕ Propor um grupo',()=>chooser('Chamar quem?',out,a=>{if(r(a.i,0).f+R(20)<60){mais(a.i,0,-3);return log(`${a.n}: “ainda não confio o bastante”.`)}st.gr.forEach(q=>q.m=q.m.filter(i=>i!=a.i));st.gr.push({m:[0,a.i]});st.groupFights=0;st.solo=0;news(`👥 Você e ${a.n} formaram um grupo.`)})]);
 const availableGroups=st.gr.filter(q=>!expelledGroup(q));availableGroups.length&&b.push(['🙋 Pedir para entrar',()=>chooser('Qual grupo?',availableGroups.map(q=>({n:nomes(q),q})),({q})=>{if(media(0,q)<50)return log('O grupo não te aceitou.');q.m.push(0);st.groupFights=0;st.solo=0;news('👥 Você entrou em um grupo.')})])}
 else b.push(['➕ Indicar alguém',()=>chooser('Quem?',out.filter(a=>!g.m.includes(a.i)),a=>{if(media(a.i,g)<50||r(a.i,0).f<50){g.m.forEach(i=>i&&mais(i,0,-4));return news(`🙅 O grupo barrou ${a.n} e não gostou da indicação.`)}st.gr.forEach(q=>q.m=q.m.filter(i=>i!=a.i));g.m.push(a.i);news(`👥 ${a.n} entrou no grupo.`)})],
-['🗳️ Combinar voto',uma(()=>chooser('Alvo',out.filter(a=>!g.m.includes(a.i)),t=>{const sim=g.m.filter(i=>i&&r(i,0).f+R(30)>55);sim.forEach(i=>plots[i]=t.i);news(`🤫 ${sim.length} de ${g.m.length-1} fecharam voto em ${t.n}.`);if(g.m.some(i=>i&&r(i,t.i).f>r(i,0).f)&&Math.random()<.6){mais(t.i,0,-22);plots[t.i]=0;news(`🕳️ VAZOU! ${t.n} soube que você puxou o voto.`)}}))],
+['🗳️ Combinar voto',uma(()=>chooser('Alvo',out.filter(a=>!g.m.includes(a.i)),t=>{const c=day/4|0;if(g.pact?.c==c)return log(`O grupo já fechou voto em ${A[g.pact.t].n} para este Paredão.`);g.pact={c,t:t.i};const sim=g.m.filter(i=>i&&r(i,0).f+R(30)>55);sim.forEach(i=>plots[i]=t.i);news(`🤫 ${sim.length} de ${g.m.length-1} fecharam voto em ${t.n}.`);if(g.m.some(i=>i&&r(i,t.i).f>r(i,0).f)&&Math.random()<.6){mais(t.i,0,-22);plots[t.i]=0;news(`🕳️ VAZOU! ${t.n} soube que você puxou o voto.`)}}))],
 ['🔄 Trocar de grupo',uma(()=>chooser('Ir para qual?',st.gr.filter(q=>q!=g).map(q=>({n:nomes(q),q})),({q})=>{if(media(0,q)<55)return log('Não te quiseram lá, e seu grupo ficou sabendo.',g.m.forEach(i=>i&&mais(i,0,-8)));larga();q.m.push(0);news('🔄 Você trocou de grupo. Teve gente chamando de traição.')}))],
 ['🚶 Jogar sozinho(a)',uma(()=>{larga();st.solo=1;me.pop=cl(me.pop+5);news('🚶 Você decidiu jogar sozinho(a).')})]);
 if(!g&&!st.solo)b.push(['🚶 Jogar sozinho(a)',uma(()=>{st.solo=1;me.pop=cl(me.pop+3);news('🚶 Você avisou que joga sozinho(a).')})]);
 if(st.groupExpelled)b.unshift(['🙏 Pedir desculpas ao antigo grupo',apologizeGroup]);
 modal(`<h3>👥 Grupos</h3>${st.gr.map(q=>`<p>${nomes(q)}</p>`).join('')||'Nenhum grupo ainda.'}`,[...b,['Fechar']])}
 document.querySelectorAll('#tools button').forEach(e=>{if(e.textContent=='👥')e.onclick=()=>!open&&gm_()});
-const situacao=()=>{lim();const g=meu();if(!g){const q=um(st.gr.filter(q=>!expelledGroup(q)));if(q&&!st.solo&&media(0,q)>60){const a=A[q.m[0]];modal(`${a.n}: “Quer jogar com a gente?” (${nomes(q)})`,[['Entrar',()=>{q.m.push(0);st.groupFights=0;news('👥 Você entrou no grupo.')}],['Jogar sozinho(a)',()=>{mais(a.i,0,-6)}]])}return}
+const situacao=()=>{if(day<=3)return;lim();const g=meu();if(!g){const q=um(st.gr.filter(q=>!expelledGroup(q)));if(q&&!st.solo&&media(0,q)>60){const a=A[q.m[0]];modal(`${a.n}: “Quer jogar com a gente?” (${nomes(q)})`,[['Entrar',()=>{q.m.push(0);st.groupFights=0;news('👥 Você entrou no grupo.')}],['Jogar sozinho(a)',()=>{mais(a.i,0,-6)}]])}return}
 const i=um(g.m.filter(i=>i));if(r(i,0).f<40){g.m=g.m.filter(j=>j!=i);lim();news(`💔 ${A[i].n} deixou o seu grupo.`)}else if(Math.random()<.5){g.m.forEach(j=>g.m.forEach(k=>j!=k&&mais(j,k,4)));news('🤝 Seu grupo se defendeu em uma conversa e ficou mais unido.')}else{const j=um(g.m.filter(j=>j&&j!=i));if(j!=null){mais(i,j,-12);news(`⚡ ${A[i].n} e ${A[j].n} se desentenderam dentro do grupo.`)}}};
 // IA: guarda mágoa e revida conforme o temperamento
 const revide=()=>{const a=um(alive().filter(a=>a!=me&&!a.human&&!a.job&&!a.act));if(!a)return;const m=mem.filter(m=>m.t===a.i&&m.w!=a.i&&['briga','complo','boato','rival','roubo'].includes(m.k)).at(-1),b=m&&A[m.w];if(!b||b.out||b.f!=a.f||b==me&&st.sec)return;
@@ -1371,9 +1371,9 @@ const tkU=tick;tick=dt=>{
 if(guest_()){tkU(dt);return}
 if(!st.made){st.made=1;day==1&&ev(()=>{if(net)net.editingLook=true;wr();$('mc').insertAdjacentHTML('afterbegin','<b>Crie seu personagem</b>')})}
 // bloqueia as escolhas antigas antes de rodá-las
-const L=leader+':'+outs.length,nL=leader>=0&&st.pL!==L,nA=angel>=0&&st.pA!==angel+':'+outs.length;st.vl=L;st.va=day;st.lL=leader;st.lA=angel;
+const sem=(day-1)/4|0,nL=leader>=0&&st.kL!==leader+':'+sem,nA=angel>=0&&st.kA!==angel+':'+sem;st.vl=leader+':'+outs.length;st.va=day;
 tkU(dt);
-if(!open&&!atNight()){if(nL){st.pL=L;escolher(A[leader],'Líder')}else if(nA){st.pA=angel+':'+outs.length;escolher(A[angel],'Anjo')}}
+if(!open&&!atNight()){if(nL){st.kL=leader+':'+sem;pulseiras(A[leader],'Líder')}else if(nA){st.kA=angel+':'+sem;pulseiras(A[angel],'Anjo')}}
 const gm=dt*4*speed;alive().forEach(a=>{if(deita(a))a.need.Conforto=cl(a.need.Conforto+gm*.35);else if(a.obj&&!a.act&&!a.path.length&&'BL'.includes(at(a.f,...a.obj)))acorda(a)});
 if(manut>0&&!atNight()){manut=Math.min(manut,120);alive().filter(a=>a.f==2).forEach(a=>{acorda(a);Object.assign(a,{f:0,x:4+a.i,y:5})})}
 if(!atNight()&&st.sit!=day&&min>=660&&livre()){st.sit=day;st.ev=abs();st.cn++;day%2?situacao():revide()}
@@ -1444,13 +1444,13 @@ weatherToday=()=>{const w=wt();if(!noite())return w;return{...w,temperature:w.te
 const um=l=>l[R(l.length)],npcs=()=>alive().filter(a=>a!=me&&!a.human),livre=a=>!a.job&&!a.act&&!a.path.length,mais=(a,b,v)=>{const e=r(a,b);e.f=cl(e.f+v)},nomes=g=>g.m.map(i=>A[i].n).join(', ');
 function clima(){const w=weatherToday(),t=w.temperature;let m=0,txt='';if(t>=30){m=-1;txt='🥵 O calor está deixando a casa irritada. Um mergulho ajuda.';npcs().filter(livre).slice(0,3).forEach(a=>use(a,'P'))}else if(t<=14){m=-1;txt='🥶 O frio deixou todo mundo mais quieto e carente.';alive().forEach(a=>a.need.Conforto=cl(a.need.Conforto-10))}else if(t>=18&&t<=27){m=1;txt='😌 Clima gostoso: o humor da casa melhorou.'}
 alive().forEach(a=>{if(m){a.mood=Math.max(-3,Math.min(3,a.mood+(Math.random()<.5?m:0)));addSanity(a,m*3)}});txt&&log(txt)}
-function grupo(){st.gr=(st.gr||[]).map(g=>({...g,m:g.m.filter(i=>!A[i].out)})).filter(g=>g.m.length>1);const soltos=npcs().filter(a=>!st.gr.some(g=>g.m.includes(a.i)));
+function grupo(){if(day<=3)return;st.gr=(st.gr||[]).map(g=>({...g,m:g.m.filter(i=>!A[i].out)})).filter(g=>g.m.length>1);const soltos=npcs().filter(a=>!st.gr.some(g=>g.m.includes(a.i)));
 if(st.gr.length<3&&soltos.length>1){const a=um(soltos),b=soltos.filter(b=>b!=a).sort((x,y)=>r(a.i,y.i).f-r(a.i,x.i).f)[0];if(r(a.i,b.i).f>=45){st.gr.push({m:[a.i,b.i]});return news(`👥 ${a.n} e ${b.n} formaram um grupo.`)}}
 const g=um(st.gr);if(!g)return;const eu=g.m.includes(0),media=i=>g.m.filter(j=>j!=i).reduce((t,j)=>t+r(i,j).f,0)/(g.m.length-1),fraco=g.m.filter(i=>i&&media(i)<38)[0],novo=soltos.find(a=>g.m.every(i=>r(a.i,i).f>=48));
 if(fraco!=null){g.m=g.m.filter(i=>i!=fraco);g.m.forEach(i=>mais(i,fraco,-8));return news(`💔 ${A[fraco].n} rompeu com o grupo de ${nomes(g)}.`)}
 if(novo&&g.m.length<4){g.m.push(novo.i);return news(`👥 ${novo.n} entrou no grupo de ${nomes(g)}.`)}
 g.m.forEach(i=>{const a=A[i];i&&!a.human&&a.f==me.f&&livre(a)&&go(a,me.f,Math.round(A[g.m[1]].x),Math.round(A[g.m[1]].y),'talk',8,null)});
-const alvo=alive().filter(a=>!g.m.includes(a.i)).sort((x,y)=>g.m.reduce((t,i)=>t+r(i,x.i).f-r(i,y.i).f,0))[0];if(!alvo)return;g.m.forEach(i=>{if(i&&!A[i].human)plots[i]=alvo.i;g.m.forEach(j=>i!=j&&mais(i,j,3))});
+const c=day/4|0;if(g.pact?.c==c){g.m.forEach(i=>{if(i&&!A[i].human)plots[i]=g.pact.t});return}const alvo=alive().filter(a=>!g.m.includes(a.i)).sort((x,y)=>g.m.reduce((t,i)=>t+r(i,x.i).f-r(i,y.i).f,0))[0];if(!alvo)return;g.pact={c,t:alvo.i};g.m.forEach(i=>{if(i&&!A[i].human)plots[i]=alvo.i;g.m.forEach(j=>i!=j&&mais(i,j,3))});
 const vaza=Math.random()<.3;if(vaza)g.m.forEach(i=>{mais(alvo.i,i,-12);if(!alvo.human&&alvo!=me)plots[alvo.i]=i});
 if(eu)modal(`<h3>👥 Reunião do grupo</h3>${nomes(g)} querem votar em <b>${alvo.n}</b>.`,[['Fechar junto',()=>{g.m.forEach(i=>i&&mais(i,0,6));log('🤝 Você fechou o voto com o grupo.')}],['Discordar',()=>{g.m.forEach(i=>i&&mais(i,0,-8));log('😬 O grupo não gostou.')}]]);else news(vaza?`🕳️ VAZOU: ${alvo.n} descobriu que o grupo de ${nomes(g)} quer votar nele(a).`:`🤫 O grupo de ${nomes(g)} se reuniu para combinar voto.`)}
 function conversa(){const a=um(npcs().filter(livre));if(!a)return;const l=alive().filter(b=>b!=a&&b.f==a.f&&!['B','L'].includes(b.act));if(!l.length)return;const por=l.sort((x,y)=>r(a.i,x.i).f-r(a.i,y.i).f),pior=por[0],best=por[por.length-1],e=r(a.i,best.i);
@@ -1507,13 +1507,13 @@ alive().forEach(a=>{const vip=suite(a),b=vip?lider[s_++%lider.length]:camas_[n++
 const gS=go;go=(a,f,...x)=>{if(f==3&&!suite(a)&&!(net&&!net.host)){if(a==me)log('🔒 Só o Líder e o convidado entram nesse quarto.');return}gS(a,f,...x)};
 const tkS=tick;tick=dt=>{tkS(dt);if(net&&!net.host)return;alive().forEach(a=>{if(a.f==3&&!suite(a)){cancelAction(a);Object.assign(a,{f:0,x:8,y:5,obj:null,act:'',job:null,path:[]});if(a==me)view=0}})};
 // cardápio no fogão e na geladeira
-const PRATOS=[['🍞 Lanche simples',3,30],['🍛 Prato caprichado',6,60],['🦞 Banquete',10,100]];
-function comer(a,i,f,x,y){const[nome,custo,v]=PRATOS[i],g=a.vip?'tct':'tcn';if(pratos>=8){if(a==me)log('🍽️ Sem prato limpo! Lave a louça primeiro.');return}if(food[g]<custo){if(a==me)log(`Despensa insuficiente: ${nome} precisa de ${custo}.`);return}
-go(a,f,x,y,'eat',20,()=>{if(food[g]<custo)return;food[g]-=custo;pratos++;a.need.Fome=cl(a.need.Fome+v);a.need.Sede=cl(a.need.Sede+v*.6);if(i){a.need.Conforto=cl(a.need.Conforto+i*10);addSanity(a,i*4)}log(`${nome}: ${a.n} comeu (-${custo} da despensa).`)})}
+const PRATOS=[['🍞 Lanche simples',2,30,{pão:1,ovos:1}],['🍛 Prato caprichado',4,60,{arroz:1,feijão:1,frango:1,verduras:1}],['🦞 Banquete',8,100,{arroz:2,carne:2,tomate:1,verduras:1,fruta:2}]];
+function comer(a,i,f,x,y){const[nome,custo,v,rec]=PRATOS[i],g=a.vip?'tct':'tcn',falta=()=>{sync(g);return Object.entries(rec).filter(([k,n])=>st.ing[g][k]<n).map(e=>e[0])};if(pratos>=8){if(a==me)log('🍽️ Sem prato limpo! Lave a louça primeiro.');return}if(falta().length){if(a==me)log(`Falta na Despensa: ${falta().join(', ')}.`);return}
+go(a,f,x,y,'eat',20,()=>{if(falta().length)return;for(const k in rec)st.ing[g][k]-=rec[k];food[g]-=custo;pratos++;a.need.Fome=cl(a.need.Fome+v);a.need.Sede=cl(a.need.Sede+v*.6);if(i){a.need.Conforto=cl(a.need.Conforto+i*10);addSanity(a,i*4)}log(`${nome}: ${a.n} comeu (-${custo} da despensa).`)})}
 function frigobar(a,f,x,y){go(a,f,x,y,'eat',10,()=>{a.need.Sede=cl(a.need.Sede+45);a.need.Fome=cl(a.need.Fome+20);log(`🧃 ${a.n} pegou uma bebida e um petisco no frigobar.`)})}
 const cr=click;click=(f,o,px,py)=>{const{x,y,c}=o;if(me.out||f==3&&!suite(me))return cr(f,o,px,py);const g=guest_();
 if(c=='b')return g?command({t:'bar',f,x,y}):frigobar(me,f,x,y);if(c!='C'&&c!='F')return cr(f,o,px,py);
-modal(`<h3>${c=='C'?'🍳 Fogão':'🧊 Geladeira'}</h3>Despensa do seu grupo: ${food[me.vip?'tct':'tcn']}`,[...PRATOS.map(([n,k,v],i)=>[`${n} · gasta ${k} · fome +${v}`,()=>g?command({t:'rec',i,f,x,y}):comer(me,i,f,x,y)]),[c=='C'?'👨‍🍳 Cozinhar no minijogo':'Outras opções',()=>cr(f,o,px,py)],['Fechar']])};
+modal(`<h3>${c=='C'?'🍳 Fogão':'🧊 Geladeira'}</h3>Despensa do seu grupo: ${food[me.vip?'tct':'tcn']}`,[...PRATOS.map(([n,k,v],i)=>[`${n} (${Object.entries(PRATOS[i][3]).map(([q,m])=>m+' '+q).join(', ')}) · fome +${v}`,()=>g?command({t:'rec',i,f,x,y}):comer(me,i,f,x,y)]),[c=='C'?'👨‍🍳 Cozinhar no minijogo':'Outras opções',()=>cr(f,o,px,py)],['Fechar']])};
 const dr=doCmd;doCmd=(a,c)=>{const f=num(c.f,3),x=num(c.x,19),y=num(c.y,14);if(c.t=='rec'&&'CF'.includes(at(f,x,y)))return comer(a,num(c.i,2),f,x,y);if(c.t=='bar'&&at(f,x,y)=='b')return frigobar(a,f,x,y);dr(a,c)};
 OBJ.b=['Frigobar','#9ab',10];
 floors[3].children.forEach(g=>{if(g.userData.c!='b')return;bx(g,.6,.7,.55,'#2b2f3a');bx(g,.5,.55,.04,'#9fd8ff',0,.08,.29);bx(g,.04,.25,.05,'#eee',.18,.25,.33);g.traverse(q=>Object.assign(q.userData,{x:g.userData.x,y:g.userData.y,c:'b'}))})}
@@ -1544,4 +1544,50 @@ const uiT=ui;ui=()=>{uiT();quitB.disabled=travado();if(travado()){quitB.style.di
 // sanidade: qualquer queda vale só 35%
 const ult={},freio=()=>A.forEach(a=>{const v=a.need.Sanidade??100,u=ult[a.i];if(u!=null&&v<u)a.need.Sanidade=u-(u-v)*.35;ult[a.i]=a.need.Sanidade??100});
 const tkT=tick;tick=dt=>{if(net&&!net.host)return tkT(dt);freio();tkT(dt);freio()}}
+
+// ===== despensa com ingredientes, feira semanal e agenda do Big Fone / Poder Surpresa
+const ING={arroz:90,feijão:90,macarrão:80,pão:70,ovos:100,leite:90,café:120,verduras:80,tomate:80,fruta:100,frango:220,carne:300};
+function sync(g){st.ing=st.ing||{};const k=Object.keys(ING),e=st.ing[g]||(st.ing[g]=Object.fromEntries(k.map(n=>[n,0])));let d=Math.max(0,Math.round(food[g]))-k.reduce((t,n)=>t+e[n],0),v=0;
+while(d>0){e[k[v++%k.length]]++;d--}while(d<0){const h=k.filter(n=>e[n]>0).sort((a,b)=>e[b]-e[a])[0];if(!h)break;e[h]--;d++}food[g]=k.reduce((t,n)=>t+e[n],0)}
+{const casa=a=>a.vip?'tct':'tcn',PAC=4,aberta=()=>(day-1)%7==0;
+const semana=()=>(day-1)/7|0,turma=g=>alive().filter(a=>casa(a)==g),feita=g=>st.cf?.[g]===semana();
+function fechar(g,cart){if(!aberta()||feita(g))return false;const l=turma(g),saldo=l.reduce((t,a)=>t+a.coins,0),itens=Object.entries(cart).filter(([n,q])=>ING[n]&&q>0),total=itens.reduce((t,[n,q])=>t+ING[n]*q,0);if(!total||total>saldo)return false;sync(g);itens.forEach(([n,q])=>{st.ing[g][n]+=PAC*q;food[g]+=PAC*q});l.forEach(a=>a.coins=Math.max(0,a.coins-Math.round(total*a.coins/saldo)));(st.cf=st.cf||{})[g]=semana();news(`🛒 O ${g=='tct'?'Tá com Tudo':'Tá com Nada'} fez a compra da semana (${total} estalecas, divididas pelo grupo): ${itens.map(([n,q])=>PAC*q+' '+n).join(', ')}.`);return true}
+function auto(g){sync(g);const cart={},tem={...st.ing[g]};let resta=turma(g).reduce((t,a)=>t+a.coins,0)*.6;for(let k=0;k<20;k++){const n=Object.keys(ING).filter(n=>ING[n]<=resta).sort((x,y)=>tem[x]-tem[y]||Math.random()-.5)[0];if(!n)break;resta-=ING[n];tem[n]+=PAC;cart[n]=(cart[n]||0)+1}fechar(g,cart)}
+function despensa(cart={}){const g=casa(me);if(!guest_())sync(g);const e=st.ing?.[g]||{},saldo=turma(g).reduce((t,a)=>t+a.coins,0),total=Object.entries(cart).reduce((t,[n,q])=>t+ING[n]*q,0),pode=aberta()&&!feita(g);
+modal(`<h3>🧺 Despensa do ${me.vip?'Tá com Tudo':'Tá com Nada'}</h3><p>Caixa do grupo: <b>${saldo}</b> · Carrinho: <b>${total}</b><br>${pode?'Compra única da semana, dividida entre o grupo.':feita(g)?'A compra desta semana já foi feita.':'A feira abre nos dias 1, 8, 15, 22 e 29.'}</p>`,[...Object.entries(ING).map(([n,p])=>[`${n} · tem ${e[n]||0}${pode?` · ${p}${cart[n]?' · no carrinho '+cart[n]*PAC:''}`:''}`,()=>{if(pode){if(total+p>saldo)log('O caixa do grupo não cobre.');else cart[n]=(cart[n]||0)+1}despensa(cart)}]),...(pode?[['✅ Fechar a compra da semana',()=>{if(!total)return despensa(cart);guest_()?command({t:'cart',cart}):fechar(g,cart)}],['🧹 Esvaziar carrinho',()=>despensa()]]:[]),['Fechar']])}
+function feira(){if(net&&!net.host)return;st.marketDay=day;['tct','tcn'].forEach(g=>{if(me.out||casa(me)!=g)auto(g)});if(!me.out&&!feita(casa(me)))ev(()=>despensa())}
+const ndD=newDay;newDay=()=>{if((!net||net.host)&&aberta())['tct','tcn'].forEach(g=>{if(!feita(g))auto(g)});ndD()};
+PLAN.forEach((d,i)=>PLAN[i]=d.map(([t,f])=>f===mercado?[t,feira]:[t,f]));
+const cD=click;click=(f,o,px,py)=>{if(o.c!='%'||me.out)return cD(f,o,px,py);despensa()};
+const dD=doCmd;doCmd=(a,c)=>{if(c.t=='cart')return fechar(casa(a),Object.fromEntries(Object.keys(ING).map(n=>[n,num(c.cart?.[n],50)])));dD(a,c)};
+OBJ['%']=['Despensa','#b8793a',10];
+floors[0].children.forEach(g=>{if(g.userData.c!='%')return;[.3,.75,1.2].forEach((h,k)=>{bx(g,.9,.06,.45,'#8b5a2b',0,h);[-.25,0,.25].forEach((u,j)=>bx(g,.18,.22,.18,['#e8c15a','#b5452f','#5a9a4a'][(j+k)%3],u,h+.06))});[-.45,.45].forEach(u=>bx(g,.06,1.45,.45,'#6b4420',u,0));g.traverse(q=>Object.assign(q.userData,{x:g.userData.x,y:g.userData.y,c:'%'}))});
+// um Big Fone e um Poder Surpresa por semana, em dias diferentes
+const rg=ring,lq=leilao;ring=forca=>{if(forca===true)rg()};leilao=forca=>{if(forca===true)lq()};
+const tkW=tick;tick=dt=>{tkW(dt);if(net&&!net.host)return;sync('tct');sync('tcn');const w=(day-1)/7|0,d=(day-1)%7;if(st.ag7?.w!==w)st.ag7={w,bf:1+R(2),ps:4+R(2),fb:0,fp:0};const q=st.ag7;
+if(open||party>0||tv=='fone'||min<660||min>1140)return;
+if(!q.fb&&d>=q.bf){st.ringDay=0;ring(true);if(tv=='fone')q.fb=day}else if(!q.fp&&d>=q.ps&&q.fb!==day){q.fp=day;leilao(true)}}}
+
+// ===== pulseiras, romances e primeiros dias
+function pulseiras(w,cargo){const ciclo=(day-1)/4|0,tot=Math.ceil(alive().length/2),doAnjo=Math.floor(tot/2);if(!st.puls||st.puls.c!==ciclo){st.puls={c:ciclo,set:[]};st.castigo=false;st.graves=0}
+const set=st.puls.set,lider=cargo=='Líder',limite=lider&&leader!==angel?tot-doAnjo:tot,entra=t=>{if(set.includes(t.i))return;set.push(t.i);if(t!=w){r(t.i,w.i).f=cl(r(t.i,w.i).f+12)}news(`🟢 ${cargo} ${w.n} colocou ${t.n} no Tá com Tudo.`)};
+if(!set.includes(w.i)&&(lider||set.length<tot))set.push(w.i);
+const fim=()=>{news(`🍽️ Tá com Tudo: ${set.map(i=>A[i].n).join(', ')}. Tá com Nada: ${alive().filter(a=>!set.includes(a.i)).map(a=>a.n).join(', ')||'ninguém'}.`)};
+const passo=()=>{const l=alive().filter(a=>!set.includes(a.i));if(set.length>=limite||!l.length)return fim();
+if(w==me)return chooser(`${cargo}: quem entra no Tá com Tudo? (${set.length}/${limite})`,l,t=>{entra(t);passo()});
+entra(l.slice().sort((a,b)=>r(w.i,b.i).f-r(w.i,a.i).f)[0]);passo()};passo()}
+{const tkP=tick;tick=dt=>{tkP(dt);if(net&&!net.host)return;if(day<=3&&st.gr?.length)st.gr=[];
+// a pulseira só sai por Monstro ou castigo geral
+if(st.puls?.set.length)alive().forEach(a=>a.vip=st.puls.set.includes(a.i)&&a.i!==monster&&!st.castigo);
+// romances entre participantes
+const k=day*10+(min/150|0);if(day<2||st.rom===k||open||party>0&&Math.random()>.05||min<600)return;st.rom=k;
+const l=alive().filter(a=>a!=me&&!a.human);if(l.length<2)return;
+const casais=l.filter(a=>a.pair>=0&&a.pair>a.i&&A[a.pair]&&!A[a.pair].out&&l.includes(A[a.pair]));
+for(const a of casais){const b=A[a.pair],e=r(a.i,b.i);if(e.f<35||Math.random()<.04){a.pair=b.pair=-1;e.r=cl(e.r-30);a.mood=b.mood=-2;return news(`💔 ${a.n} e ${b.n} terminaram o namoro.`)}
+if(min>=1200&&Math.random()<.2){[a,b].forEach(p=>{p.chat=12;p.chatAct='nheco';p.mood=3;p.need.Diversão=cl(p.need.Diversão+30)});return news(`🛏️ Teve nheco nheco: ${a.n} e ${b.n} debaixo do edredom.`)}}
+const soltos=l.filter(a=>!(a.pair>=0));if(soltos.length<2)return;const pares=[];soltos.forEach(a=>soltos.forEach(b=>a.i<b.i&&pares.push([a,b,r(a.i,b.i).r+r(a.i,b.i).f*.5+(chem(a,b)>0?30:0)])));
+const[a,b]=pares.sort((x,y)=>y[2]-x[2])[R(Math.min(3,pares.length))],e=r(a.i,b.i);e.r=cl(e.r+14);e.f=cl(e.f+4);
+if(e.r>=50&&e.f>=45){a.pair=b.i;b.pair=a.i;a.mood=b.mood=3;news(`💞 ${a.n} e ${b.n} começaram a namorar!`)}else news(`😏 Clima entre ${a.n} e ${b.n}: ${pick(['trocaram olhares','dançaram coladinhos','ficaram de cafuné','se beijaram escondido'])}.`)};
+// três graves no mesmo ciclo: a casa inteira vai para o Tá com Nada
+const pn=punish;punish=(a,why,...x)=>{pn(a,why,...x);if(/comeu a comida|limite|fugiu|agress|cusp/i.test(why)){st.graves=(st.graves||0)+1;if(st.graves>=3&&!st.castigo){st.castigo=true;news('🚨 PUNIÇÃO GERAL: a casa inteira está no Tá com Nada até a próxima liderança!')}}}}
 </script></body></html>
