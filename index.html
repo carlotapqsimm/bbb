@@ -350,6 +350,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-o
 #home .meio{grid-column:auto!important}
 #home .status{padding:8px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff14;font:600 13px system-ui;color:#cdd3f0}
 @media(max-height:620px){#home h1{font-size:34px!important}#home button{min-height:46px!important}}
+</style><style>/* celular */
+@media(max-width:899px){
+#pie:not(:empty){position:fixed!important;left:6px!important;right:6px!important;top:auto!important;bottom:calc(6px + env(safe-area-inset-bottom))!important;width:auto!important;height:auto!important;max-height:52vh;overflow-y:auto;transform:none!important;z-index:45;background:#151936f2;border-radius:18px;padding:8px;text-align:center;pointer-events:auto}
+#pie>*{position:static!important;transform:none!important;display:inline-flex!important;align-items:center;justify-content:center;vertical-align:top;width:31%!important;height:auto!important;min-height:46px;margin:1%!important;font-size:12px;white-space:normal;pointer-events:auto}
+#mc{width:96vw!important;max-width:96vw!important;max-height:86dvh!important;overflow-y:auto!important;padding:14px!important}
+#mc button{min-height:44px}input,select,textarea{font-size:16px!important}
+#tools{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;-webkit-overflow-scrolling:touch}#tools>*{flex:0 0 auto;min-width:44px;min-height:44px}
+button{touch-action:manipulation}}
 </style></head><body><div id="app">
 <nav id="left-nav" aria-label="Navegação principal">
  <button type="button" data-left="home" class="active" aria-label="Casa"><span>⌂</span><small>Casa</small></button>
@@ -1617,6 +1625,16 @@ btn($('tools'),'🎥',()=>!open&&modal('<h3>🎥 Central de câmeras</h3><p>W A 
  ...['Térreo','Quartos','Área externa','Quarto do Líder'].map((n,i)=>[`📷 ${n}`,()=>{solta();view=i}]),
  ['🔭 Plano geral',()=>{dist=24}],['🔍 Close',()=>{dist=8}],['Fechar']]));
 btn($('tools'),'💬',()=>!open&&info(`<h3>🗣️ O que falaram de você</h3>${(st.sobre||[]).map(t=>`<p>${t}</p>`).join('')||'<p>Nada por enquanto.</p>'}`))}
+// ===== final pelo ADMIN, aviso de voto, complô só com convite e alvo parado
+{const pl=plot;plot=(a,ally,t)=>{if(a!=me&&!a.human&&(ally==me||ally.human))return;pl(a,ally,t)};
+const mv=modal;modal=(h,b,...x)=>{const t=String(h);if(b&&b.length&&/montinho contra|💬.*vot/i.test(t)){const txt=t.replace(/<[^>]+>/g,''),nomes=alive().filter(a=>a!=me&&txt.includes(a.n)).sort((p,q)=>txt.indexOf(p.n)-txt.indexOf(q.n)),quem=nomes[0],alvo=nomes[1];
+ if(quem&&alvo&&!b.some(i=>/avisar/.test(i[0])))b=[...b,[`🗣️ Recusar e avisar ${alvo.n}`,()=>{const soube=Math.random()<.5;for(const e of[r(0,alvo.i),r(alvo.i,0)])e.f=cl(e.f+12);if(soube){r(quem.i,0).f=cl(r(quem.i,0).f-20);r(0,quem.i).f=cl(r(0,quem.i).f-8)}me.pop=cl(me.pop+3);delete plots[0];news(`🗣️ ${me.n} avisou ${alvo.n} sobre o complô.${soube?` ${quem.n} descobriu e não gostou!`:''}`)}]]}return mv(h,b,...x)};
+// quem vai receber a interação espera o jogador chegar
+let alvo=null;const sh=social;social=(a,b,k)=>{if(a!=me||b.human||b==me||b==phone)return sh(a,b,k);if(b.act=='B'||b.act=='L')return log(`😴 ${b.n} está dormindo.`);b.job=null;b.path=[];b.act='';b.obj=null;sh(a,b,k);if(a.job)alvo={b,j:a.job}};
+const gv=go;go=(a,...x)=>{if(alvo&&me.job!==alvo.j)alvo=null;if(alvo&&a===alvo.b)return;gv(a,...x)};
+function pularFinal(){if(net)return log('Indisponível no modo online.');if(me.out||st.sec)return log('Volte para a casa antes de pular.');const v=alive().filter(a=>a!=me).sort((a,b)=>b.pop-a.pop);v.slice(2).forEach(a=>{a.out=true;a.outReason='admin';outs.push(a.n)});
+ day=30;min=1140;st.final=29;st.fim_=0;st.imm=[];wall=[];leader=guest=angel=monster=-1;fired.clear();PLAN[(day-1)%4].forEach(e=>fired.add(e[0]));rooms();ui();news('🏁 Dia 30: a grande final! Retrospectiva e resultado às 20h.')}
+btn($('tools'),'🏁 Final',()=>{if(!open)modal('<h3>🏁 Pular para a final (ADMIN)</h3><p>Ficam você e os 2 mais populares, no dia 30.</p><input id="pf" type="password" placeholder="Senha do admin">',[['Pular',()=>{let p=null;try{p=localStorage.getItem('cv_admin')}catch(e){}if(!p)return log('Crie antes a senha no botão 🛠️.');$('pf').value==p?pularFinal():log('Senha incorreta.')}],['Voltar']])});window.__final=pularFinal}
 const had=load();ui();menuHome(had);requestAnimationFrame(loop);
 
 // ===== vida na casa: diretor de eventos, clima, grupos, IA e servir comida
