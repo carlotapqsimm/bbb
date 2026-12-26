@@ -1,1 +1,1 @@
-/* engine placeholder — substituido no proximo commit */
+PLACEHOLDER_ENGINE
